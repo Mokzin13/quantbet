@@ -1,0 +1,59 @@
+name: QuantBet Update & Train
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Select pipeline action"
+        required: true
+        default: "weekly_update"
+        type: choice
+        options:
+          - weekly_update
+          - monthly_retrain
+
+  schedule:
+    - cron: "0 8 * * 1,5"
+
+permissions:
+  contents: write
+
+jobs:
+  run-quantbet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch latest match results & rebuild features
+        run: |
+          python fetch_current_season.py
+          python normalize_merge.py
+          python build_features.py
+
+      - name: Retrain 3-pillar models (Only when monthly_retrain is chosen)
+        if: github.event.inputs.mode == 'monthly_retrain'
+        run: python train_model.py
+
+      - name: Sync live squads & generate updated dashboard
+        run: |
+          python fetch_squads.py
+          python predict_upcoming.py
+          cp predictions_dashboard.html index.html
+
+      - name: Save updated predictions & models back to GitHub
+        run: |
+          git config user.name "QuantBet Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/ models/ availability_updates.csv predictions_dashboard.html index.html
+          git diff --staged --quiet || git commit -m "Update QuantBet (${{ github.event.inputs.mode || 'scheduled' }})"
+          git push
