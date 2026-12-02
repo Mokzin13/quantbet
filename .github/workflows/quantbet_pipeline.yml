@@ -48,7 +48,7 @@ jobs:
         run: |
           python fetch_squads.py
           python predict_upcoming.py
-          cp predictions_dashboard.html index.html
+          python build_dashboard.py
 
       - name: Save updated predictions & models back to GitHub
         run: |
