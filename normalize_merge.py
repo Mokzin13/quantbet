@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 OLD_DATA_DIR = Path(r"C:\Machine Learning\Betting Data")
+REPO_HIST_DIR = Path("data/historical")
 RAW_2627_DIR = Path("data/raw_2627")
 PROCESSED_DIR = Path("data/processed")
 
@@ -162,28 +163,62 @@ def extract_season(filename: str) -> str:
     return match.group(1) if match else "unknown"
 
 
-def load_historical_league(folder_name: str, league_code: str) -> pd.DataFrame:
-    folder = OLD_DATA_DIR / folder_name
+def _resolve_hist_folder(folder_name: str) -> Path | None:
+    for candidate in (OLD_DATA_DIR / folder_name, REPO_HIST_DIR / folder_name):
+        if candidate.exists() and any(candidate.glob("*.csv")):
+            return candidate
+    return None
+
+
+def load_historical_league(folder_name: str, league_code: str, fallback_processed_name: str | None = None) -> pd.DataFrame:
+    folder = _resolve_hist_folder(folder_name)
     frames = []
-    for f in sorted(folder.glob("*.csv")):
-        df = None
-        for enc in ("utf-8-sig", "latin1"):
-            try:
-                df = pd.read_csv(f, encoding=enc)
-                break
-            except UnicodeDecodeError:
+    if folder is not None:
+        for f in sorted(folder.glob("*.csv")):
+            df = None
+            for enc in ("utf-8-sig", "latin1"):
+                try:
+                    df = pd.read_csv(f, encoding=enc)
+                    break
+                except UnicodeDecodeError:
+                    continue
+            if df is None:
                 continue
-        df = df.rename(columns=HIST_COL_MAP)
-        df = df.dropna(subset=["date", "home", "away"])
-        df["league"] = league_code
-        df["season"] = extract_season(f.name)
-        df["is_current_season"] = 0
-        frames.append(df)
-    return pd.concat(frames, ignore_index=True)
+            df = df.rename(columns=HIST_COL_MAP)
+            if not {"date", "home", "away"}.issubset(df.columns):
+                continue
+            df = df.dropna(subset=["date", "home", "away"])
+            df["league"] = league_code
+            df["season"] = extract_season(f.name)
+            df["is_current_season"] = 0
+            frames.append(df)
+
+    if frames:
+        return pd.concat(frames, ignore_index=True)
+
+    # Fallback when running in CI without OLD_DATA_DIR: reuse existing historical rows if available
+    if fallback_processed_name:
+        existing_path = PROCESSED_DIR / fallback_processed_name
+        if existing_path.exists():
+            existing_df = pd.read_csv(existing_path)
+            if "is_current_season" in existing_df.columns:
+                hist_only = existing_df[existing_df["is_current_season"] == 0].copy()
+                if not hist_only.empty:
+                    print(f"[{league_code}] No raw historical CSVs found; reusing {len(hist_only)} historical rows from {existing_path}")
+                    return hist_only
+
+    print(f"[{league_code}] Warning: No historical CSV files found; returning empty DataFrame.")
+    return pd.DataFrame(columns=MASTER_COLS)
 
 
 def load_current_file(filename: str, league_code: str) -> pd.DataFrame:
-    df = pd.read_csv(RAW_2627_DIR / filename)
+    path = RAW_2627_DIR / filename
+    if not path.exists():
+        print(f"[{league_code}] Warning: {path} not found; returning empty DataFrame.")
+        return pd.DataFrame(columns=MASTER_COLS)
+    df = pd.read_csv(path)
+    if df.empty or not {"date", "home", "away"}.issubset(df.columns):
+        return pd.DataFrame(columns=MASTER_COLS)
     df = df.dropna(subset=["date", "home", "away"])
     df["league"] = league_code
     df["season"] = "2627"
@@ -192,6 +227,11 @@ def load_current_file(filename: str, league_code: str) -> pd.DataFrame:
 
 
 def standardize_df(df: pd.DataFrame, is_fixture: bool = False) -> pd.DataFrame:
+    if df is None or df.empty:
+        out = pd.DataFrame(columns=MASTER_COLS)
+        out["date"] = pd.to_datetime(out["date"])
+        return out
+
     df = df.copy()
     df["date"] = parse_dates(df["date"])
     df = df.dropna(subset=["date"])
@@ -211,17 +251,24 @@ def standardize_df(df: pd.DataFrame, is_fixture: bool = False) -> pd.DataFrame:
     return df
 
 
+def _date_range_str(df: pd.DataFrame) -> str:
+    if df.empty or df["date"].dropna().empty:
+        return "no dates"
+    return f"{df['date'].min().date()} to {df['date'].max().date()}"
+
+
 # 1. Load & merge completed matches (Historical + 2026/27 Results)
-epl_hist = load_historical_league("EPL", "EPL")
+epl_hist = load_historical_league("EPL", "EPL", "epl_all_matches.csv")
 epl_curr = load_current_file("epl_results_2627.csv", "EPL")
 epl_all = standardize_df(pd.concat([epl_hist, epl_curr], ignore_index=True))
 
-laliga_hist = load_historical_league("Laliga", "LaLiga")
+laliga_hist = load_historical_league("Laliga", "LaLiga", "laliga_all_matches.csv")
 laliga_curr = load_current_file("laliga_results_2627.csv", "LaLiga")
 laliga_all = standardize_df(pd.concat([laliga_hist, laliga_curr], ignore_index=True))
 
 combined_all = pd.concat([epl_all, laliga_all], ignore_index=True)
-combined_all = combined_all.sort_values(["date", "league", "home"]).reset_index(drop=True)
+if not combined_all.empty:
+    combined_all = combined_all.sort_values(["date", "league", "home"]).reset_index(drop=True)
 
 # 2. Load & normalize upcoming 2026/27 fixtures
 epl_fix = load_current_file("epl_fixtures_2627.csv", "EPL")
@@ -235,14 +282,14 @@ combined_all.to_csv(PROCESSED_DIR / "all_matches_combined.csv", index=False)
 fixtures_all.to_csv(PROCESSED_DIR / "upcoming_fixtures_2627.csv", index=False)
 
 print("=== Merge Complete ===")
-print(f"EPL completed matches:      {len(epl_all)} ({epl_all['date'].min().date()} to {epl_all['date'].max().date()})")
-print(f"La Liga completed matches:  {len(laliga_all)} ({laliga_all['date'].min().date()} to {laliga_all['date'].max().date()})")
+print(f"EPL completed matches:      {len(epl_all)} ({_date_range_str(epl_all)})")
+print(f"La Liga completed matches:  {len(laliga_all)} ({_date_range_str(laliga_all)})")
 print(f"Combined training dataset:  {len(combined_all)} rows -> data/processed/all_matches_combined.csv")
 print(f"Upcoming 2026/27 fixtures:  {len(fixtures_all)} rows -> data/processed/upcoming_fixtures_2627.csv")
 
 # 4. Integrity check: confirm 2026/27 teams link cleanly to historical records
 for lg, df_lg in [("EPL", epl_all), ("LaLiga", laliga_all)]:
-    hist_clubs = set(df_lg.loc[df_lg["is_current_season"] == 0, "home"])
-    curr_clubs = set(df_lg.loc[df_lg["is_current_season"] == 1, "home"])
+    hist_clubs = set(df_lg.loc[df_lg["is_current_season"] == 0, "home"].dropna())
+    curr_clubs = set(df_lg.loc[df_lg["is_current_season"] == 1, "home"].dropna())
     unmatched = sorted(curr_clubs - hist_clubs)
     print(f"\n[{lg}] 2026/27 clubs with 0 pre-2026/27 matches: {unmatched}")
