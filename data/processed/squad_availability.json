@@ -7481,9 +7481,9 @@
         "tier": "STARTER",
         "minutes": 619,
         "goals_assists": 4,
-        "news": "Muscular injury - Unknown return date",
-        "chance": 0,
-        "status": "INJURED"
+        "news": "Muscular injury - 50% chance of playing",
+        "chance": 50,
+        "status": "DOUBTFUL"
       },
       {
         "name": "Daniel Ballard",
@@ -7514,9 +7514,9 @@
         "tier": "ROTATION",
         "minutes": 70,
         "goals_assists": 1,
-        "news": "Muscular injury - Unknown return date",
-        "chance": 0,
-        "status": "INJURED"
+        "news": "Muscular injury - 50% chance of playing",
+        "chance": 50,
+        "status": "DOUBTFUL"
       },
       {
         "name": "Romaine Mundle",

@@ -170,10 +170,10 @@ YES,AUTO_API,,Sunderland,Enzo Le Fée,OUT,MIDFIELD,KEY,INJURED (0% fit) - Knee i
 NO,AUTO_API,,Sunderland,Nordi Mukiele,OUT,DEFENSE,KEY,DOUBTFUL (75% fit) - Leg injury - 75% chance of playing
 YES,AUTO_API,,Sunderland,Granit Xhaka,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Calf injury - Unknown return date
 YES,AUTO_API,,Sunderland,Thomas Meunier,OUT,DEFENSE,STARTER,SUSPENDED (0% fit) - Suspended until 20 Dec
-YES,AUTO_API,,Sunderland,Brian Brobbey,OUT,ATTACK,STARTER,INJURED (0% fit) - Muscular injury - Unknown return date
+NO,AUTO_API,,Sunderland,Brian Brobbey,OUT,ATTACK,STARTER,DOUBTFUL (50% fit) - Muscular injury - 50% chance of playing
 YES,AUTO_API,,Sunderland,Daniel Ballard,OUT,DEFENSE,STARTER,INJURED (0% fit) - Hamstring injury - Unknown return date
 NO,AUTO_API,,Sunderland,Omar Alderete,OUT,DEFENSE,ROTATION,DOUBTFUL (75% fit) - Illness - 75% chance of playing
-NO,AUTO_API,,Sunderland,Habib Diarra,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Muscular injury - Unknown return date
+NO,AUTO_API,,Sunderland,Habib Diarra,OUT,MIDFIELD,ROTATION,DOUBTFUL (50% fit) - Muscular injury - 50% chance of playing
 NO,AUTO_API,,Sunderland,Romaine Mundle,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Knee injury - Unknown return date
 NO,AUTO_API,,Sunderland,Anthony Patterson,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) - Has joined Wrexham permanently
 NO,AUTO_API,,Sunderland,Jenson Seelt,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Swansea City on loan for the rest of the season
