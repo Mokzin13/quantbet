@@ -2,6 +2,7 @@ import json
 import math
 import os
 import re
+import urllib.request
 import webbrowser
 from datetime import datetime, timezone, timedelta, date
 from pathlib import Path
@@ -22,7 +23,6 @@ OUT_MANIFEST = BASE_DIR / "manifest.webmanifest"
 
 SAST = timezone(timedelta(hours=2))
 
-# Simple "Q" mark used as favicon and home-screen icon (SVG, percent-encoded).
 ICON_SVG = (
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
     "<rect width='64' height='64' rx='14' fill='#1f9d45'/>"
@@ -40,9 +40,13 @@ CLUB_CRESTS = {
     "brighton": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
     "burnley": "https://a.espncdn.com/i/teamlogos/soccer/500/379.png",
     "chelsea": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+    "coventry": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/KHpmY4tIwqiutl8Cfl0MAw_500x500.png",
+    "coventry city": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/KHpmY4tIwqiutl8Cfl0MAw_500x500.png",
     "crystal palace": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
     "everton": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
     "fulham": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+    "hull": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
+    "hull city": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
     "ipswich": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
     "leeds": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
     "leeds united": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
@@ -87,6 +91,25 @@ CLUB_CRESTS = {
     "villarreal": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
 }
 
+REC_CODE_MARKET_MAP = {
+    "1": "Match Result",
+    "X": "Match Result",
+    "2": "Match Result",
+    "1X": "Double Chance",
+    "12": "Double Chance",
+    "X2": "Double Chance",
+    "O15": "Total Goals",
+    "O25": "Total Goals",
+    "U25": "Total Goals",
+    "O35": "Total Goals",
+    "BTTS_Y": "Both Teams to Score",
+    "BTTS_N": "Both Teams to Score",
+    "C_O85": "Corners",
+    "C_O95": "Corners",
+    "Y_O35": "Bookings",
+    "RED_Y": "Red Card",
+}
+
 
 def norm_team(name: str) -> str:
     if not isinstance(name, str):
@@ -109,7 +132,9 @@ def norm_team(name: str) -> str:
         "newcastle united": "newcastle",
         "brighton hove albion": "brighton",
         "leicester city": "leicester",
+        "hull city": "hull",
         "ipswich town": "ipswich",
+        "coventry city": "coventry",
         "ath madrid": "atletico madrid",
         "atletico de madrid": "atletico madrid",
         "ath bilbao": "athletic bilbao",
@@ -222,8 +247,114 @@ def sanitize_json(obj):
     return obj
 
 
-def load_finished_results() -> pd.DataFrame:
+def _extract_espn_stat(comp_obj: dict, stat_keys: tuple[str, ...]) -> float:
+    for st in comp_obj.get("statistics", []) or []:
+        name = str(st.get("name", "")).strip()
+        if name in stat_keys:
+            try:
+                return float(st.get("displayValue", ""))
+            except (ValueError, TypeError):
+                continue
+    return np.nan
+
+
+def load_espn_live_results(target_dates: set[date]) -> pd.DataFrame:
+    cols = ["date_obj", "home_norm", "away_norm", "fthg", "ftag", "corners", "yellows", "reds", "shots"]
+    if not target_dates:
+        return pd.DataFrame(columns=cols)
+
+    # Expand +/- 1 day around pending match dates to handle UTC vs SAST evening kickoffs
+    query_days: set[date] = set()
+    for d in target_dates:
+        query_days.add(d - timedelta(days=1))
+        query_days.add(d)
+        query_days.add(d + timedelta(days=1))
+
+    today_sast = datetime.now(SAST).date()
+    query_days = {d for d in query_days if d <= today_sast}
+    if not query_days:
+        return pd.DataFrame(columns=cols)
+
+    records = []
+    leagues = ("eng.1", "esp.1", "eng.2")
+    headers = {"User-Agent": "Mozilla/5.0"}
+
+    for d in sorted(query_days):
+        ymd = d.strftime("%Y%m%d")
+        for lg in leagues:
+            url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{lg}/scoreboard?dates={ymd}"
+            try:
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    payload = json.loads(resp.read().decode("utf-8"))
+            except Exception:
+                continue
+
+            for ev in payload.get("events", []) or []:
+                comps = ev.get("competitions", []) or []
+                if not comps:
+                    continue
+                comp = comps[0]
+                st_type = comp.get("status", {}).get("type", {})
+                if st_type.get("state") != "post" and not st_type.get("completed", False):
+                    continue
+
+                competitors = comp.get("competitors", []) or []
+                home_c = next((c for c in competitors if c.get("homeAway") == "home"), None)
+                away_c = next((c for c in competitors if c.get("homeAway") == "away"), None)
+                if not home_c or not away_c:
+                    continue
+
+                h_name = home_c.get("team", {}).get("displayName", "")
+                a_name = away_c.get("team", {}).get("displayName", "")
+                h_norm = norm_team(h_name)
+                a_norm = norm_team(a_name)
+                if not h_norm or not a_norm:
+                    continue
+
+                try:
+                    fthg = float(home_c.get("score"))
+                    ftag = float(away_c.get("score"))
+                except (TypeError, ValueError):
+                    continue
+
+                ev_date_str = str(comp.get("date") or ev.get("date") or "")
+                ev_date_obj = parse_date_safe(ev_date_str) or d
+
+                h_crn = _extract_espn_stat(home_c, ("wonCorners", "corners"))
+                a_crn = _extract_espn_stat(away_c, ("wonCorners", "corners"))
+                h_yel = _extract_espn_stat(home_c, ("yellowCards",))
+                a_yel = _extract_espn_stat(away_c, ("yellowCards",))
+                h_red = _extract_espn_stat(home_c, ("redCards",))
+                a_red = _extract_espn_stat(away_c, ("redCards",))
+                h_sht = _extract_espn_stat(home_c, ("totalShots", "shots"))
+                a_sht = _extract_espn_stat(away_c, ("totalShots", "shots"))
+
+                records.append({
+                    "date_obj": ev_date_obj,
+                    "home_norm": h_norm,
+                    "away_norm": a_norm,
+                    "fthg": fthg,
+                    "ftag": ftag,
+                    "corners": (h_crn + a_crn) if (pd.notna(h_crn) and pd.notna(a_crn)) else np.nan,
+                    "yellows": (h_yel + a_yel) if (pd.notna(h_yel) and pd.notna(a_yel)) else np.nan,
+                    "reds": (h_red + a_red) if (pd.notna(h_red) and pd.notna(a_red)) else np.nan,
+                    "shots": (h_sht + a_sht) if (pd.notna(h_sht) and pd.notna(a_sht)) else np.nan,
+                })
+
+    if not records:
+        return pd.DataFrame(columns=cols)
+    return pd.DataFrame(records).drop_duplicates(subset=["date_obj", "home_norm", "away_norm"], keep="last")
+
+
+def load_finished_results(extra_target_dates: set[date] | None = None) -> pd.DataFrame:
     frames = []
+
+    if extra_target_dates:
+        espn_df = load_espn_live_results(extra_target_dates)
+        if not espn_df.empty:
+            frames.append(espn_df)
+
     search_dirs = [DATA_PROCESSED, DATA_RAW, BASE_DIR / "data"]
     seen_files = set()
 
@@ -241,11 +372,11 @@ def load_finished_results() -> pd.DataFrame:
             except Exception:
                 continue
 
-            c_home = find_col(df, ["HomeTeam", "home_team", "Home"])
-            c_away = find_col(df, ["AwayTeam", "away_team", "Away"])
-            c_hg = find_col(df, ["FTHG", "home_goals", "HG", "HomeGoals"])
-            c_ag = find_col(df, ["FTAG", "away_goals", "AG", "AwayGoals"])
-            c_date = find_col(df, ["Date", "match_date", "Kickoff"])
+            c_home = find_col(df, ["HomeTeam", "home_team", "Home", "home"])
+            c_away = find_col(df, ["AwayTeam", "away_team", "Away", "away"])
+            c_hg = find_col(df, ["FTHG", "ft_home", "home_goals", "HG", "HomeGoals"])
+            c_ag = find_col(df, ["FTAG", "ft_away", "away_goals", "AG", "AwayGoals"])
+            c_date = find_col(df, ["Date", "date", "match_date", "Kickoff"])
 
             if not (c_home and c_away and c_hg and c_ag and c_date):
                 continue
@@ -264,6 +395,8 @@ def load_finished_results() -> pd.DataFrame:
             c_ay = find_col(df, ["AY", "away_yellow"])
             c_hr = find_col(df, ["HR", "home_red"])
             c_ar = find_col(df, ["AR", "away_red"])
+            c_hs = find_col(df, ["HS", "home_shots"])
+            c_as = find_col(df, ["AS", "away_shots"])
 
             sub["corners"] = (
                 pd.to_numeric(df[c_hc], errors="coerce") + pd.to_numeric(df[c_ac], errors="coerce")
@@ -277,6 +410,10 @@ def load_finished_results() -> pd.DataFrame:
                 pd.to_numeric(df[c_hr], errors="coerce") + pd.to_numeric(df[c_ar], errors="coerce")
                 if (c_hr and c_ar) else np.nan
             )
+            sub["shots"] = (
+                pd.to_numeric(df[c_hs], errors="coerce") + pd.to_numeric(df[c_as], errors="coerce")
+                if (c_hs and c_as) else np.nan
+            )
 
             sub = sub.dropna(subset=["date_obj", "fthg", "ftag"])
             sub = sub[(sub["home_norm"] != "") & (sub["away_norm"] != "")]
@@ -284,74 +421,107 @@ def load_finished_results() -> pd.DataFrame:
                 frames.append(sub)
 
     if not frames:
-        return pd.DataFrame(columns=["date_obj", "home_norm", "away_norm", "fthg", "ftag", "corners", "yellows", "reds"])
+        return pd.DataFrame(columns=["date_obj", "home_norm", "away_norm", "fthg", "ftag", "corners", "yellows", "reds", "shots"])
 
     all_res = pd.concat(frames, ignore_index=True)
     return all_res.drop_duplicates(subset=["date_obj", "home_norm", "away_norm"], keep="last")
+
+
+def format_match_stats_summary(row_res: pd.Series) -> str:
+    parts = []
+    if pd.notna(row_res.get("shots", np.nan)):
+        parts.append(f"{int(row_res['shots'])} shots")
+    if pd.notna(row_res.get("corners", np.nan)):
+        parts.append(f"{int(row_res['corners'])} crn")
+    if pd.notna(row_res.get("yellows", np.nan)):
+        parts.append(f"{int(row_res['yellows'])} yel")
+    if pd.notna(row_res.get("reds", np.nan)) and float(row_res["reds"]) > 0:
+        parts.append(f"{int(row_res['reds'])} red")
+    return ", ".join(parts)
 
 
 def evaluate_pick(market: str, selection: str, row_res: pd.Series) -> tuple[str, str]:
     hg = int(row_res["fthg"])
     ag = int(row_res["ftag"])
     total_goals = hg + ag
-    score_str = f"{hg} - {ag}"
+    base_score = f"{hg} - {ag}"
+    stats_note = format_match_stats_summary(row_res)
+    score_with_stats = f"{base_score} ({stats_note})" if stats_note else base_score
     m = f"{market} {selection}".lower()
 
     if "home or draw" in m or "1x" in m:
-        return ("WON" if hg >= ag else "LOST"), score_str
+        return ("WON" if hg >= ag else "LOST"), score_with_stats
     if "away or draw" in m or "x2" in m:
-        return ("WON" if ag >= hg else "LOST"), score_str
+        return ("WON" if ag >= hg else "LOST"), score_with_stats
     if "home or away" in m or "12" in m:
-        return ("WON" if hg != ag else "LOST"), score_str
-    if "home win" in m or selection.strip().lower() in ("home", "1"):
-        return ("WON" if hg > ag else "LOST"), score_str
-    if "away win" in m or selection.strip().lower() in ("away", "2"):
-        return ("WON" if ag > hg else "LOST"), score_str
-    if "draw" in m or selection.strip().lower() in ("draw", "x"):
-        return ("WON" if hg == ag else "LOST"), score_str
+        return ("WON" if hg != ag else "LOST"), score_with_stats
+    if "home win" in m or "(1)" in m or selection.strip().lower() in ("home", "1"):
+        return ("WON" if hg > ag else "LOST"), score_with_stats
+    if "away win" in m or "(2)" in m or selection.strip().lower() in ("away", "2"):
+        return ("WON" if ag > hg else "LOST"), score_with_stats
+    if "draw" in m or "(x)" in m or selection.strip().lower() in ("draw", "x"):
+        return ("WON" if hg == ag else "LOST"), score_with_stats
 
     if "btts" in m or "both teams" in m:
         both = (hg > 0 and ag > 0)
         if "no" in m:
-            return ("WON" if not both else "LOST"), score_str
-        return ("WON" if both else "LOST"), score_str
+            return ("WON" if not both else "LOST"), score_with_stats
+        return ("WON" if both else "LOST"), score_with_stats
 
     if "red" in m:
         if pd.isna(row_res.get("reds", np.nan)):
-            return "VOID", score_str
+            return "VOID", score_with_stats
         r_tot = float(row_res["reds"])
         if "no" in m:
-            return ("WON" if r_tot == 0 else "LOST"), f"{score_str} ({int(r_tot)} red)"
-        return ("WON" if r_tot > 0 else "LOST"), f"{score_str} ({int(r_tot)} red)"
+            return ("WON" if r_tot == 0 else "LOST"), score_with_stats
+        return ("WON" if r_tot > 0 else "LOST"), score_with_stats
 
     if "corner" in m:
         if pd.isna(row_res.get("corners", np.nan)):
-            return "VOID", score_str
+            return "VOID", score_with_stats
         c_tot = float(row_res["corners"])
         num = re.search(r"(\d+\.?\d*)", m)
         line = float(num.group(1)) if num else 9.5
         if "under" in m:
-            return ("WON" if c_tot < line else "LOST"), f"{score_str} ({int(c_tot)} crn)"
-        return ("WON" if c_tot > line else "LOST"), f"{score_str} ({int(c_tot)} crn)"
+            return ("WON" if c_tot < line else "LOST"), score_with_stats
+        return ("WON" if c_tot > line else "LOST"), score_with_stats
 
     if "card" in m or "booking" in m:
         if pd.isna(row_res.get("yellows", np.nan)):
-            return "VOID", score_str
+            return "VOID", score_with_stats
         y_tot = float(row_res["yellows"])
         num = re.search(r"(\d+\.?\d*)", m)
         line = float(num.group(1)) if num else 3.5
         if "under" in m:
-            return ("WON" if y_tot < line else "LOST"), f"{score_str} ({int(y_tot)} crd)"
-        return ("WON" if y_tot > line else "LOST"), f"{score_str} ({int(y_tot)} crd)"
+            return ("WON" if y_tot < line else "LOST"), score_with_stats
+        return ("WON" if y_tot > line else "LOST"), score_with_stats
 
     num = re.search(r"(\d+\.?\d*)", m)
     if num and ("over" in m or "under" in m or "goal" in m):
         line = float(num.group(1))
         if "under" in m:
-            return ("WON" if total_goals < line else "LOST"), score_str
-        return ("WON" if total_goals > line else "LOST"), score_str
+            return ("WON" if total_goals < line else "LOST"), score_with_stats
+        return ("WON" if total_goals > line else "LOST"), score_with_stats
 
-    return "VOID", score_str
+    return "VOID", score_with_stats
+
+
+def get_pending_history_dates() -> set[date]:
+    if not HISTORY_CSV.exists():
+        return set()
+    try:
+        hist = pd.read_csv(HISTORY_CSV, dtype=str).fillna("")
+    except Exception:
+        return set()
+    if "status" not in hist.columns or "match_date" not in hist.columns:
+        return set()
+    pending_rows = hist[hist["status"].astype(str).str.upper() == "PENDING"]
+    dates: set[date] = set()
+    for val in pending_rows["match_date"]:
+        d = parse_date_safe(val)
+        if d:
+            dates.add(d)
+    return dates
 
 
 def load_and_settle_history(results_df: pd.DataFrame) -> pd.DataFrame:
@@ -374,8 +544,10 @@ def load_and_settle_history(results_df: pd.DataFrame) -> pd.DataFrame:
     now_str = datetime.now(SAST).strftime("%Y-%m-%d %H:%M")
 
     for idx, row in hist.iterrows():
-        if str(row.get("status", "")).upper() != "PENDING":
+        st_up = str(row.get("status", "")).upper()
+        if st_up not in ("PENDING", "WON", "LOST"):
             continue
+
         m_date = parse_date_safe(row.get("match_date"))
         h_norm = norm_team(str(row.get("home_team", "")))
         a_norm = norm_team(str(row.get("away_team", "")))
@@ -394,14 +566,18 @@ def load_and_settle_history(results_df: pd.DataFrame) -> pd.DataFrame:
 
         matched = cand.iloc[0]
         outcome, actual_score = evaluate_pick(str(row.get("market", "")), str(row.get("selection", "")), matched)
-        hist.at[idx, "status"] = outcome
-        hist.at[idx, "actual_score"] = actual_score
-        hist.at[idx, "settled_at"] = now_str
+
+        if st_up == "PENDING":
+            hist.at[idx, "status"] = outcome
+            hist.at[idx, "actual_score"] = actual_score
+            hist.at[idx, "settled_at"] = now_str
+        elif "(" not in str(row.get("actual_score", "")) and "(" in actual_score:
+            hist.at[idx, "actual_score"] = actual_score
 
     return hist[cols]
 
 
-def parse_upcoming_matches(squads_data: dict, results_df: pd.DataFrame) -> list[dict]:
+def parse_upcoming_matches(squads_data: dict, results_df: pd.DataFrame, hist_df: pd.DataFrame) -> list[dict]:
     if not UPCOMING_CSV.exists():
         return []
 
@@ -409,48 +585,58 @@ def parse_upcoming_matches(squads_data: dict, results_df: pd.DataFrame) -> list[
     if df.empty:
         return []
 
-    c_date = find_col(df, ["Date", "match_date", "Kickoff"])
-    c_time = find_col(df, ["Time", "kickoff_time"])
-    c_league = find_col(df, ["League", "Div", "competition"])
-    c_home = find_col(df, ["HomeTeam", "home_team", "Home"])
-    c_away = find_col(df, ["AwayTeam", "away_team", "Away"])
-    c_hg = find_col(df, ["FTHG", "home_goals", "HG"])
-    c_ag = find_col(df, ["FTAG", "away_goals", "AG"])
+    c_date = find_col(df, ["Date", "date", "match_date", "Kickoff"])
+    c_time = find_col(df, ["Time", "time", "kickoff_time"])
+    c_league = find_col(df, ["League", "league", "Div", "competition"])
+    c_home = find_col(df, ["HomeTeam", "home_team", "Home", "home"])
+    c_away = find_col(df, ["AwayTeam", "away_team", "Away", "away"])
+    c_hg = find_col(df, ["FTHG", "ft_home", "home_goals", "HG"])
+    c_ag = find_col(df, ["FTAG", "ft_away", "away_goals", "AG"])
 
-    c_ph = find_col(df, ["prob_H", "p_home", "home_win_prob", "P_H", "prob_home"])
-    c_pd = find_col(df, ["prob_D", "p_draw", "draw_prob", "P_D", "prob_draw"])
-    c_pa = find_col(df, ["prob_A", "p_away", "away_win_prob", "P_A", "prob_away"])
+    c_ph = find_col(df, ["prob_home", "prob_H", "p_home", "home_win_prob", "P_H"])
+    c_pd = find_col(df, ["prob_draw", "prob_D", "p_draw", "draw_prob", "P_D"])
+    c_pa = find_col(df, ["prob_away", "prob_A", "p_away", "away_win_prob", "P_A"])
 
-    c_o15 = find_col(df, ["prob_over15", "p_over15", "over_15_prob", "P_O15"])
-    c_o25 = find_col(df, ["prob_over25", "p_over25", "over_25_prob", "P_O25"])
-    c_u25 = find_col(df, ["prob_under25", "p_under25", "under_25_prob", "P_U25"])
-    c_o35 = find_col(df, ["prob_over35", "p_over35", "over_35_prob", "P_O35"])
-    c_btts = find_col(df, ["prob_btts", "p_btts", "btts_yes_prob", "P_BTTS"])
+    c_o15 = find_col(df, ["prob_over_1_5", "prob_over15", "p_over15", "over_15_prob", "P_O15"])
+    c_o25 = find_col(df, ["prob_over_2_5", "prob_over25", "p_over25", "over_25_prob", "P_O25"])
+    c_u25 = find_col(df, ["prob_under_2_5", "prob_under25", "p_under25", "under_25_prob", "P_U25"])
+    c_o35 = find_col(df, ["prob_over_3_5", "prob_over35", "p_over35", "over_35_prob", "P_O35"])
+    c_btts = find_col(df, ["prob_btts_yes", "prob_btts", "p_btts", "btts_yes_prob", "P_BTTS"])
 
-    c_crn95 = find_col(df, ["prob_corners_o95", "p_corners_o95", "over_95_corners", "P_C95"])
-    c_crn85 = find_col(df, ["prob_corners_o85", "p_corners_o85", "over_85_corners", "P_C85"])
-    c_crn105 = find_col(df, ["prob_corners_o105", "p_corners_o105", "over_105_corners", "P_C105"])
+    c_crn95 = find_col(df, ["prob_over_9_5_corners", "prob_corners_o95", "p_corners_o95", "over_95_corners", "P_C95"])
+    c_crn85 = find_col(df, ["prob_over_8_5_corners", "prob_corners_o85", "p_corners_o85", "over_85_corners", "P_C85"])
+    c_crn105 = find_col(df, ["prob_over_10_5_corners", "prob_corners_o105", "p_corners_o105", "over_105_corners", "P_C105"])
 
-    c_crd35 = find_col(df, ["prob_cards_o35", "p_cards_o35", "over_35_cards", "P_Y35"])
-    c_crd45 = find_col(df, ["prob_cards_o45", "p_cards_o45", "over_45_cards", "P_Y45"])
-    c_red = find_col(df, ["prob_red", "p_red", "red_card_prob", "prob_red_card", "P_RED"])
+    c_crd35 = find_col(df, ["prob_over_3_5_cards", "prob_cards_o35", "p_cards_o35", "over_35_cards", "P_Y35"])
+    c_crd45 = find_col(df, ["prob_over_4_5_cards", "prob_cards_o45", "p_cards_o45", "over_45_cards", "P_Y45"])
+    c_red = find_col(df, ["prob_red_card", "prob_red", "p_red", "red_card_prob", "P_RED"])
 
-    c_pick = find_col(df, ["top_pick", "recommended_pick", "best_pick", "selection"])
-    c_mkt = find_col(df, ["top_market", "recommended_market", "market"])
-    c_pprob = find_col(df, ["top_prob", "recommended_prob", "pick_prob", "confidence"])
-    c_surety = find_col(df, ["surety", "surety_tier", "tier"])
-    c_reason = find_col(df, ["rationale", "reason", "explanation", "insight"])
-    c_scores = find_col(df, ["top_scores", "exact_scores", "likely_scores"])
-    c_xg_h = find_col(df, ["exp_home_goals", "lambda_h", "xg_home"])
-    c_xg_a = find_col(df, ["exp_away_goals", "lambda_a", "xg_away"])
+    c_pick = find_col(df, ["rec_label", "top_pick", "recommended_pick", "best_pick", "selection"])
+    c_mkt_code = find_col(df, ["rec_code", "top_market", "recommended_market", "market"])
+    c_pprob = find_col(df, ["rec_prob", "top_prob", "recommended_prob", "pick_prob", "confidence"])
+    c_surety = find_col(df, ["rec_surety", "surety", "surety_tier", "tier"])
+    c_reason = find_col(df, ["rec_reason", "rationale", "reason", "explanation", "insight"])
+    c_scores = find_col(df, ["top_3_scorelines", "top_scores", "exact_scores", "likely_scores"])
+    c_xg_h = find_col(df, ["exp_goals_home", "exp_home_goals", "lambda_h", "xg_home"])
+    c_xg_a = find_col(df, ["exp_goals_away", "exp_away_goals", "lambda_a", "xg_away"])
     c_h_crest = find_col(df, ["home_crest", "home_logo"])
     c_a_crest = find_col(df, ["away_crest", "away_logo"])
+
+    today_sast = datetime.now(SAST).date()
 
     played_lookup: dict[tuple[str, str], list[date]] = {}
     if not results_df.empty:
         for _, rr in results_df.iterrows():
             key = (rr["home_norm"], rr["away_norm"])
             played_lookup.setdefault(key, []).append(rr["date_obj"])
+
+    if hist_df is not None and not hist_df.empty:
+        settled_hist = hist_df[hist_df["status"].astype(str).str.upper().isin(["WON", "LOST"])]
+        for _, hr in settled_hist.iterrows():
+            hd = parse_date_safe(hr.get("match_date"))
+            if hd:
+                key = (norm_team(str(hr.get("home_team", ""))), norm_team(str(hr.get("away_team", ""))))
+                played_lookup.setdefault(key, []).append(hd)
 
     squad_lookup = {}
     if isinstance(squads_data, dict):
@@ -467,6 +653,9 @@ def parse_upcoming_matches(squads_data: dict, results_df: pd.DataFrame) -> list[
         h_norm = norm_team(home)
         a_norm = norm_team(away)
         m_date_obj = parse_date_safe(r[c_date]) if c_date else None
+
+        if m_date_obj and m_date_obj < today_sast:
+            continue
 
         if m_date_obj and (h_norm, a_norm) in played_lookup:
             if any(abs((d - m_date_obj).days) <= 3 for d in played_lookup[(h_norm, a_norm)]):
@@ -596,8 +785,8 @@ def parse_upcoming_matches(squads_data: dict, results_df: pd.DataFrame) -> list[
         ]
 
         candidates = [
-            ("Match Result", f"{home} Win", p_h, f"{home} holds a clear edge in recent home form and chance creation."),
-            ("Match Result", f"{away} Win", p_a, f"{away} enters with strong away form and higher scoring efficiency."),
+            ("Match Result", f"{home} Win (1)", p_h, f"{home} holds a clear edge in recent home form and chance creation."),
+            ("Match Result", f"{away} Win (2)", p_a, f"{away} enters with strong away form and higher scoring efficiency."),
             ("Double Chance", f"{home} or Draw (1X)", p_1x, f"{home} is strongly favored to control possession and avoid defeat."),
             ("Double Chance", f"{away} or Draw (X2)", p_x2, f"{away} shows strong road resilience with solid draw protection."),
             ("Total Goals", "Over 2.5 Goals", p_o25, "High attacking output from both sides points toward 3 or more goals."),
@@ -610,27 +799,21 @@ def parse_upcoming_matches(squads_data: dict, results_df: pd.DataFrame) -> list[
 
         if c_pick and pd.notna(r[c_pick]) and str(r[c_pick]).strip():
             best_sel = str(r[c_pick]).strip()
-            best_mkt = str(r[c_mkt]).strip() if (c_mkt and pd.notna(r[c_mkt])) else "Top Selection"
+            raw_code = str(r[c_mkt_code]).strip() if (c_mkt_code and pd.notna(r[c_mkt_code])) else ""
+            best_mkt = REC_CODE_MARKET_MAP.get(raw_code, raw_code or "Top Selection")
             best_prob = clamp_prob(r[c_pprob], max(x[2] for x in candidates)) if c_pprob else max(x[2] for x in candidates)
             best_reason = str(r[c_reason]).strip() if (c_reason and pd.notna(r[c_reason])) else "Backed by recent form, home/away splits, and squad fitness."
         else:
             best_mkt, best_sel, best_prob, best_reason = max(candidates, key=lambda x: x[2])
 
-        best_reason = re.sub(
-            r"\b(GLM|MLP|LightGBM|LGBM|ensemble|calibrat\w+|Poisson|lambda|feature\w*|machine learning|AI)\b",
-            "form data",
-            best_reason,
-            flags=re.IGNORECASE,
-        )
-
         if c_surety and pd.notna(r[c_surety]) and str(r[c_surety]).strip():
             surety = str(r[c_surety]).strip()
-        elif best_prob >= 0.72:
-            surety = "Banker"
-        elif best_prob >= 0.63:
-            surety = "High Surety"
+        elif best_prob >= 0.78:
+            surety = "VERY HIGH"
+        elif best_prob >= 0.68:
+            surety = "STRONG"
         else:
-            surety = "Solid Lean"
+            surety = "MODERATE"
 
         fair_odds = fair_odds_from_prob(best_prob)
         h_squad = squad_lookup.get(norm_team(home), {})
@@ -672,6 +855,8 @@ def parse_upcoming_matches(squads_data: dict, results_df: pd.DataFrame) -> list[
             "market_groups": market_groups,
             "home_injuries": h_squad.get("unavailable", h_squad.get("injured", [])),
             "away_injuries": a_squad.get("unavailable", a_squad.get("injured", [])),
+            "home_available": h_squad.get("available", [])[:12],
+            "away_available": a_squad.get("available", [])[:12],
         })
 
     return matches
@@ -679,14 +864,6 @@ def parse_upcoming_matches(squads_data: dict, results_df: pd.DataFrame) -> list[
 
 def upsert_upcoming_to_history(hist: pd.DataFrame, matches: list[dict]) -> pd.DataFrame:
     now_str = datetime.now(SAST).strftime("%Y-%m-%d %H:%M")
-
-    active_ids = {
-        f"{m['date']}|{norm_team(m['home'])}|{norm_team(m['away'])}|{m['best_market']}|{m['best_pick']}"
-        for m in matches
-    }
-    if not hist.empty:
-        keep_mask = (hist["status"].astype(str).str.upper() != "PENDING") | (hist["pick_id"].isin(active_ids))
-        hist = hist[keep_mask].copy()
 
     existing_ids = set(hist["pick_id"].astype(str).tolist()) if not hist.empty else set()
     new_rows = []
@@ -729,15 +906,24 @@ def upsert_upcoming_to_history(hist: pd.DataFrame, matches: list[dict]) -> pd.Da
 
 
 def compute_accuracy_stats(hist: pd.DataFrame) -> dict:
+    today_sast = datetime.now(SAST).date()
+    week_start = today_sast - timedelta(days=today_sast.weekday())
+    week_end = week_start + timedelta(days=6)
+    week_label = f"{week_start.strftime('%d %b')} - {week_end.strftime('%d %b')}"
+
     if hist.empty:
         return {
             "total_saved": 0, "settled": 0, "pending": 0, "won": 0, "lost": 0,
-            "win_rate": 0.0, "banker_rate": 0.0, "banker_record": "0/0",
+            "win_rate": 0.0, "weekly_settled": 0, "weekly_won": 0, "weekly_lost": 0,
+            "weekly_win_rate": 0.0, "week_label": week_label,
+            "banker_rate": 0.0, "banker_record": "0/0",
             "roi_pct": 0.0, "streak": [], "by_league": [], "by_market": [], "rows": []
         }
 
     h = hist.copy()
     h["status_up"] = h["status"].astype(str).str.upper()
+    h["date_obj"] = h["match_date"].apply(parse_date_safe)
+
     settled_df = h[h["status_up"].isin(["WON", "LOST"])]
     pending_df = h[h["status_up"] == "PENDING"]
 
@@ -746,7 +932,14 @@ def compute_accuracy_stats(hist: pd.DataFrame) -> dict:
     settled = won + lost
     win_rate = round((won / settled) * 100, 1) if settled > 0 else 0.0
 
-    # Top-tier picks: Banker, High Surety, Very High (the tier names the CSV actually uses).
+    weekly_settled_df = settled_df[
+        settled_df["date_obj"].apply(lambda d: d is not None and week_start <= d <= week_end)
+    ]
+    weekly_won = int((weekly_settled_df["status_up"] == "WON").sum())
+    weekly_lost = int((weekly_settled_df["status_up"] == "LOST").sum())
+    weekly_settled = weekly_won + weekly_lost
+    weekly_win_rate = round((weekly_won / weekly_settled) * 100, 1) if weekly_settled > 0 else 0.0
+
     top_tiers = ["banker", "high surety", "very high"]
     bankers = settled_df[settled_df["surety"].astype(str).str.lower().isin(top_tiers)]
     b_won = int((bankers["status_up"] == "WON").sum())
@@ -779,7 +972,7 @@ def compute_accuracy_stats(hist: pd.DataFrame) -> dict:
         by_market.append({"name": str(mkt), "won": w, "total": t, "rate": round((w / t) * 100, 1)})
 
     rows = []
-    for _, r in h.head(150).iterrows():
+    for _, r in h.head(200).iterrows():
         try:
             p_val = float(r["probability"])
             if not math.isfinite(p_val):
@@ -813,6 +1006,11 @@ def compute_accuracy_stats(hist: pd.DataFrame) -> dict:
         "won": won,
         "lost": lost,
         "win_rate": win_rate,
+        "weekly_settled": weekly_settled,
+        "weekly_won": weekly_won,
+        "weekly_lost": weekly_lost,
+        "weekly_win_rate": weekly_win_rate,
+        "week_label": week_label,
         "banker_rate": banker_rate,
         "banker_record": f"{b_won}/{b_tot}",
         "roi_pct": roi_pct,
@@ -981,9 +1179,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .topbar h1 { font-size: 19px; font-weight: 700; }
     .topbar p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .search-box {
       background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
-      padding: 9px 12px; color: var(--text); font-size: 14px; width: 220px; outline: none; font-family: inherit;
+      padding: 9px 12px; color: var(--text); font-size: 14px; width: 210px; outline: none; font-family: inherit;
     }
     .search-box:focus { border-color: var(--green); }
 
@@ -1063,19 +1262,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .best-pick-btn.selected { background: var(--green); border-color: var(--green); color: #fff; }
 
     .match-foot {
-      border-top: 1px solid var(--line); padding: 4px 12px; min-height: 40px;
+      border-top: 1px solid var(--line); padding: 6px 12px; min-height: 40px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 11px; color: var(--muted);
+      font-size: 11px; color: var(--muted); flex-wrap: wrap;
     }
     .match-foot strong { color: var(--text); font-weight: 600; }
+    .foot-btns { display: flex; align-items: center; gap: 6px; }
     .more-btn {
       background: transparent; border: 1px solid var(--line); color: var(--text);
       padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
     .more-btn:hover { border-color: var(--green); }
+    .more-btn.active-btn { border-color: var(--green); color: var(--green-text); }
 
-    .markets-drawer { display: none; padding: 12px; border-top: 1px solid var(--line); background: #12151a; flex-direction: column; gap: 14px; }
-    .markets-drawer.open { display: flex; }
+    .markets-drawer, .squads-drawer {
+      display: none; padding: 12px; border-top: 1px solid var(--line);
+      background: #12151a; flex-direction: column; gap: 14px;
+    }
+    .markets-drawer.open, .squads-drawer.open { display: flex; }
     .mkt-group-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
     .mkt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
     .mkt-btn {
@@ -1092,10 +1296,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .mkt-btn.selected .mkt-btn-prob { color: rgba(255,255,255,0.85); }
     .inj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; color: var(--muted); line-height: 1.5; }
     .inj-grid strong { color: var(--text); font-weight: 600; }
+    .inj-item { margin-top: 4px; padding: 4px 7px; border-radius: 4px; background: var(--surface-2); font-size: 11px; }
+    .inj-out { color: #e98480; font-weight: 600; }
+    .inj-doubt { color: var(--amber); font-weight: 600; }
 
     .empty { color: var(--muted); font-size: 13px; padding: 24px 4px; }
 
-    /* ---------- Accuracy ---------- */
+    /* ---------- Accuracy / Results ---------- */
     .box { border-top: 1px solid var(--line); padding: 14px 2px 6px; margin-bottom: 10px; }
     .box-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
     .bar-item { margin-bottom: 10px; }
@@ -1143,7 +1350,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .mob-top {
       display: none; position: sticky; top: 0; z-index: 1000; background: #131619;
       border-bottom: 1px solid var(--line);
-      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; align-items: center; justify-content: space-between;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; align-items: center; justify-content: space-between; gap: 8px;
     }
     .mob-menu-btn {
       width: 40px; height: 40px; border-radius: 6px; border: 1px solid var(--line);
@@ -1192,7 +1399,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       .kpi-strip { grid-template-columns: repeat(2, 1fr); }
       .kpi:nth-child(odd) { border-left: none; padding-left: 0; }
       .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
-      .search-box { width: 100%; }
+      .topbar-tools { width: 100%; }
+      .search-box { flex: 1; min-width: 0; }
       .inj-grid { grid-template-columns: 1fr; }
       #btnScrollBottom { display: none; }
     }
@@ -1247,7 +1455,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="rail-foot">
       <strong>Last updated</strong><br />
       __UPDATED_AT__<br /><br />
-      Each match's top pick is saved and checked against the final score after your weekly update.
+      Played fixtures move automatically to Results with final scores &amp; match stats.
     </div>
   </aside>
 
@@ -1256,7 +1464,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <div style="font-weight:700;font-size:16px;">QuantBet</div>
-    <button class="more-btn" id="btnOpenSlipTop">Slip (<span id="mobTopSlipCnt">0</span>)</button>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button class="more-btn" id="btnRefreshMobile" title="Refresh data">Refresh</button>
+      <button class="more-btn" id="btnOpenSlipTop">Slip (<span id="mobTopSlipCnt">0</span>)</button>
+    </div>
   </header>
 
   <main class="center-wrap">
@@ -1265,13 +1476,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <h1 id="pageTitle">All Matches</h1>
         <p id="pageSub">Tap any odds to add it to your slip. One pick per match.</p>
       </div>
-      <input type="search" class="search-box" id="teamSearch" placeholder="Search club..." />
+      <div class="topbar-tools">
+        <input type="search" class="search-box" id="teamSearch" placeholder="Search club..." />
+        <button class="more-btn" id="btnRefreshDesktop" title="Reload latest fixtures &amp; results">Refresh</button>
+      </div>
     </div>
 
     <section class="kpi-strip">
       <div class="kpi"><span>Fixtures</span><strong id="kpiFixtures">0</strong></div>
-      <div class="kpi"><span>Win Rate</span><strong id="kpiHitRate">--%</strong></div>
-      <div class="kpi"><span>Top-Tier Win Rate</span><strong id="kpiBankerRate">--%</strong></div>
+      <div class="kpi"><span>Weekly Win Rate</span><strong id="kpiWeeklyRate">0%</strong></div>
+      <div class="kpi"><span>Overall Win Rate</span><strong id="kpiHitRate">--%</strong></div>
       <div class="kpi"><span>Pending</span><strong id="kpiPending">0</strong></div>
     </section>
 
@@ -1285,14 +1499,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <section class="tab-view" id="view-accuracy">
       <div class="box">
-        <div class="box-title">Win Rate</div>
+        <div class="box-title">Win Rate &amp; Match History</div>
         <div id="accBreakdown"></div>
         <div class="sum-line" id="accSummaryLine"></div>
         <div class="streak-strip" id="accStreak"></div>
       </div>
 
       <div class="box">
-        <div class="box-title">Saved Picks &amp; Results</div>
+        <div class="box-title">Saved Picks &amp; Played Results</div>
         <div class="chip-row" id="histFilterRow">
           <button class="chip active" data-status="ALL">All</button>
           <button class="chip" data-status="WON">Won</button>
@@ -1381,6 +1595,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     let activeLeague = 'ALL';
     let histStatus = 'ALL';
     let expandedMatches = new Set();
+    let expandedSquads = new Set();
     let betSlip = [];
 
     const OPTION_MAP = new Map();
@@ -1414,8 +1629,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     const VIEW_INFO = {
       matches: ['All Matches', 'Tap any odds to add it to your slip. One pick per match.'],
       picks: ['Top Picks', 'Each match\u2019s strongest selection, highest probability first.'],
-      accuracy: ['Results', 'Saved picks, graded against full-time scores.']
+      accuracy: ['Results', 'Played matches, stats & graded picks.']
     };
+
+    function forceRefreshPage() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('r', Date.now());
+      window.location.replace(url.toString());
+    }
 
     function esc(str) {
       return String(str == null ? '' : str)
@@ -1520,19 +1741,36 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return betSlip.some(x => x.optId === optId);
     }
 
-    function injNames(list) {
-      return (list || []).slice(0, 6).map(p => typeof p === 'string' ? p : (p.name || p.player || '')).filter(Boolean);
+    function renderSquadColumn(team, unavailList, availList) {
+      const unavail = (unavailList || []);
+      const avail = (availList || []).slice(0, 8);
+      const unavailHtml = unavail.length
+        ? unavail.map(p => {
+            if (typeof p === 'string') return `<div class="inj-item"><span class="inj-out">OUT</span> ${esc(p)}</div>`;
+            const st = String(p.status || 'OUT').toUpperCase();
+            const cls = st === 'DOUBTFUL' ? 'inj-doubt' : 'inj-out';
+            const pos = p.pos ? ` (${esc(p.pos)})` : '';
+            const news = p.news ? ` \u2014 ${esc(p.news)}` : '';
+            return `<div class="inj-item"><span class="${cls}">${esc(st)}</span> <strong>${esc(p.name || 'Player')}</strong>${pos}${news}</div>`;
+          }).join('')
+        : `<div style="margin-top:4px;">No injuries or suspensions reported.</div>`;
+
+      const fitNames = avail.map(p => typeof p === 'string' ? p : (p.name || '')).filter(Boolean);
+      const fitHtml = fitNames.length
+        ? `<div style="margin-top:8px;font-size:11px;"><strong>Key fit:</strong> ${esc(fitNames.join(', '))}</div>`
+        : '';
+
+      return `<div><strong>${esc(team)} (${unavail.length} out)</strong>${unavailHtml}${fitHtml}</div>`;
     }
 
     function buildMatchCard(m, showFullRationale) {
       const isOpen = expandedMatches.has(m.id);
+      const isSquadOpen = expandedSquads.has(m.id);
       const grp1x2 = m.market_groups[0].options;
       const extraGroups = m.market_groups.slice(1);
-      const hInj = injNames(m.home_injuries);
-      const aInj = injNames(m.away_injuries);
+      const injCount = (m.home_injuries || []).length + (m.away_injuries || []).length;
       const totalMarketBtns = extraGroups.reduce((acc, g) => acc + g.options.length, 0);
       const tier = tierInfo(m.surety);
-      const when = [m.time, m.league].filter(Boolean).join(' \u00b7 ');
 
       return `
         <article class="match-card">
@@ -1574,9 +1812,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
           <div class="match-foot">
             <span>Likely: <strong>${esc(m.likely_scores)}</strong></span>
-            <button class="more-btn" data-toggle-match="${esc(m.id)}">
-              ${isOpen ? 'Hide markets' : 'More markets (' + totalMarketBtns + ')'}
-            </button>
+            <div class="foot-btns">
+              <button class="more-btn ${isSquadOpen ? 'active-btn' : ''}" data-toggle-squad="${esc(m.id)}">
+                ${isSquadOpen ? 'Hide injuries' : 'Injuries (' + injCount + ')'}
+              </button>
+              <button class="more-btn ${isOpen ? 'active-btn' : ''}" data-toggle-match="${esc(m.id)}">
+                ${isOpen ? 'Hide markets' : 'More markets (' + totalMarketBtns + ')'}
+              </button>
+            </div>
+          </div>
+
+          <div class="squads-drawer ${isSquadOpen ? 'open' : ''}">
+            <div class="mkt-group-title">Squad Availability &amp; Injuries</div>
+            <div class="inj-grid">
+              ${renderSquadColumn(m.home, m.home_injuries, m.home_available)}
+              ${renderSquadColumn(m.away, m.away_injuries, m.away_available)}
+            </div>
           </div>
 
           <div class="markets-drawer ${isOpen ? 'open' : ''}">
@@ -1596,14 +1847,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 </div>
               </div>
             `).join('')}
-
-            <div>
-              <div class="mkt-group-title">Team news</div>
-              <div class="inj-grid">
-                <div><strong>${esc(m.home)}</strong><br />${hInj.length ? esc(hInj.join(', ')) : 'No reported absences'}</div>
-                <div><strong>${esc(m.away)}</strong><br />${aInj.length ? esc(aInj.join(', ')) : 'No reported absences'}</div>
-              </div>
-            </div>
           </div>
         </article>
       `;
@@ -1616,9 +1859,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('cntMatches').textContent = vis.length;
       document.getElementById('cntPicks').textContent = vis.length;
 
+      document.getElementById('kpiWeeklyRate').textContent = acc.weekly_win_rate + '%';
       document.getElementById('kpiHitRate').textContent = acc.settled > 0 ? acc.win_rate + '%' : '--';
       document.getElementById('cntAcc').textContent = acc.settled > 0 ? acc.win_rate + '%' : 'New';
-      document.getElementById('kpiBankerRate').textContent = acc.settled > 0 && acc.banker_record !== '0/0' ? acc.banker_rate + '%' : '--';
       document.getElementById('kpiPending').textContent = acc.pending;
     }
 
@@ -1627,8 +1870,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const vis = getVisibleMatches();
 
       if (!vis.length) {
-        document.getElementById('matchesContainer').innerHTML = `<div class="empty">No fixtures match your filter.</div>`;
-        document.getElementById('picksContainer').innerHTML = `<div class="empty">No picks match your filter.</div>`;
+        document.getElementById('matchesContainer').innerHTML = `<div class="empty">No upcoming fixtures match your filter.</div>`;
+        document.getElementById('picksContainer').innerHTML = `<div class="empty">No upcoming picks match your filter.</div>`;
       } else {
         const groups = [];
         vis.forEach(m => {
@@ -1671,7 +1914,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const items = [...(acc.by_league || []), ...(acc.by_market || [])];
 
       if (!items.length) {
-        bd.innerHTML = `<div class="sum-line">No finished matches graded yet. <strong>${acc.pending}</strong> picks are saved and will be graded on your next weekly update.</div>`;
+        bd.innerHTML = `<div class="sum-line">No finished matches graded yet. <strong>${acc.pending}</strong> picks are saved and will move here with full stats once played.</div>`;
       } else {
         bd.innerHTML = items.map(it => `
           <div class="bar-item">
@@ -1681,9 +1924,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         `).join('');
       }
 
+      const weekLine = `This week (${esc(acc.week_label)}): <strong>${acc.weekly_won}/${acc.weekly_settled} (${acc.weekly_win_rate}%)</strong>. `;
       document.getElementById('accSummaryLine').innerHTML = acc.settled > 0
-        ? `<strong>${acc.settled}</strong> graded: <strong style="color:var(--green-text);">${acc.won} won</strong>, <strong style="color:#e98480;">${acc.lost} lost</strong> (${acc.win_rate}%). Flat-stake return at listed odds: <strong>${acc.roi_pct >= 0 ? '+' : ''}${acc.roi_pct}%</strong>.${acc.settled < 30 ? ' Small sample so far, so treat it with care.' : ''}`
-        : `Waiting on full-time scores for <strong>${acc.pending}</strong> saved picks.`;
+        ? `${weekLine}Overall: <strong>${acc.settled}</strong> graded (<strong style="color:var(--green-text);">${acc.won} won</strong>, <strong style="color:#e98480;">${acc.lost} lost</strong>, <strong>${acc.win_rate}%</strong>). Flat-stake return: <strong>${acc.roi_pct >= 0 ? '+' : ''}${acc.roi_pct}%</strong>.`
+        : `${weekLine}Waiting on full-time scores for <strong>${acc.pending}</strong> saved picks.`;
 
       document.getElementById('accStreak').innerHTML = (acc.streak || []).map(s =>
         `<div class="st-pill ${s === 'W' ? 'st-w' : 'st-l'}">${s}</div>`
@@ -1707,11 +1951,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         return;
       }
 
-      const pending = rows.filter(r => r.status === 'PENDING');
       const settled = rows.filter(r => r.status !== 'PENDING');
+      const pending = rows.filter(r => r.status === 'PENDING');
       let html = '';
-      if (settled.length) html += `<div class="h-sec">Settled (${settled.length})</div>` + settled.map(histRowHtml).join('');
-      if (pending.length) html += `<div class="h-sec">Pending (${pending.length})</div>` + pending.map(histRowHtml).join('');
+      if (settled.length) html += `<div class="h-sec">Played &amp; Graded (${settled.length})</div>` + settled.map(histRowHtml).join('');
+      if (pending.length) html += `<div class="h-sec">Upcoming Saved (${pending.length})</div>` + pending.map(histRowHtml).join('');
       listEl.innerHTML = html || `<div class="empty">No saved picks yet.</div>`;
     }
 
@@ -1803,6 +2047,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         return;
       }
 
+      const squadBtn = e.target.closest('[data-toggle-squad]');
+      if (squadBtn) {
+        const mid = squadBtn.dataset.toggleSquad;
+        if (expandedSquads.has(mid)) expandedSquads.delete(mid);
+        else expandedSquads.add(mid);
+        renderMain();
+        return;
+      }
+
       const moreBtn = e.target.closest('[data-toggle-match]');
       if (moreBtn) {
         const mid = moreBtn.dataset.toggleMatch;
@@ -1851,6 +2104,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     document.getElementById('btnOpenSlipBottom').addEventListener('click', openSlipDrawer);
     document.getElementById('mobSlipBar').addEventListener('click', openSlipDrawer);
     document.getElementById('btnCloseSlip').addEventListener('click', closeDrawers);
+    document.getElementById('btnRefreshDesktop').addEventListener('click', forceRefreshPage);
+    document.getElementById('btnRefreshMobile').addEventListener('click', forceRefreshPage);
 
     document.getElementById('btnClearSlip').addEventListener('click', () => {
       betSlip = [];
@@ -1922,9 +2177,10 @@ def main():
         except Exception:
             squads_data = {}
 
-    results_df = load_finished_results()
+    pending_dates = get_pending_history_dates()
+    results_df = load_finished_results(extra_target_dates=pending_dates)
     hist_df = load_and_settle_history(results_df)
-    matches = parse_upcoming_matches(squads_data, results_df)
+    matches = parse_upcoming_matches(squads_data, results_df, hist_df)
     hist_df = upsert_upcoming_to_history(hist_df, matches)
     accuracy = compute_accuracy_stats(hist_df)
 
@@ -1948,6 +2204,7 @@ def main():
 
     print(f"Active matchweek fixtures loaded: {len(matches)}")
     print(f"Saved prediction history -> {HISTORY_CSV} (Total: {accuracy['total_saved']}, Settled: {accuracy['settled']}, Pending: {accuracy['pending']})")
+    print(f"Weekly win rate ({accuracy['week_label']}): {accuracy['weekly_won']}/{accuracy['weekly_settled']} ({accuracy['weekly_win_rate']}%)")
     print(f"Built dashboard -> {OUT_DASHBOARD} & {OUT_INDEX} (+ {OUT_MANIFEST.name})")
 
     if not os.environ.get("CI"):
