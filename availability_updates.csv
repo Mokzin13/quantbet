@@ -1,12 +1,12 @@
 active,source,date,team,player_name,status,role,impact_tier,notes
 YES,AUTO_API,,Arsenal,Bukayo Saka,OUT,MIDFIELD,KEY,INJURED (0% fit) - Thigh injury - Expected back 20 Dec
-NO,AUTO_API,,Arsenal,Martín Zubimendi Ibáñez,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Hamstring injury - Unknown return date
+NO,AUTO_API,,Arsenal,Martín Zubimendi Ibáñez,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Hamstring injury - Expected back 13 Dec
 YES,AUTO_API,,Arsenal,Gabriel Martinelli Silva,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Has joined Al Hilal permanently
 NO,AUTO_API,,Arsenal,Ethan Nwaneri,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Borussia Dortmund on loan for the rest of the season
 YES,AUTO_API,,Arsenal,Fábio Ferreira Vieira,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Has joined Hamburger SV permanently
 YES,AUTO_API,,Arsenal,Reiss Nelson,OUT,MIDFIELD,STARTER,INJURED (0% fit) - has departed the club as a free agent.
 YES,AUTO_API,,Arsenal,Gabriel Fernando de Jesus,OUT,ATTACK,STARTER,INJURED (0% fit) - Has joined FC Barcelona permanently
-NO,AUTO_API,,Aston Villa,Matteo Ruggeri,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Hamstring injury - Expected back 2 Jan
+NO,AUTO_API,,Aston Villa,Matteo Ruggeri,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Hamstring injury - Expected back 13 Dec
 NO,AUTO_API,,Aston Villa,Lucas Digne,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Paris Saint-Germain permanently
 NO,AUTO_API,,Aston Villa,Andrés García,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Getafe on loan for the rest of the season
 NO,AUTO_API,,Aston Villa,Kosta Nedeljkovic,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Rangers on loan for the rest of the season
@@ -28,11 +28,10 @@ NO,AUTO_API,,Brentford,Antoni Milambo,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - L
 NO,AUTO_API,,Brentford,Kaye Furo,OUT,ATTACK,ROTATION,INJURED (0% fit) - Unspecified injury - Unknown return date
 YES,AUTO_API,,Brighton & Hove Albion,Lewis Dunk,OUT,DEFENSE,STARTER,INJURED (0% fit) - Unspecified injury - Unknown return date
 YES,AUTO_API,,Brighton & Hove Albion,Malick Yalcouyé,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Unspecified injury - Unknown return date
-NO,AUTO_API,,Brighton & Hove Albion,Mats Wieffer,OUT,DEFENSE,ROTATION,DOUBTFUL (75% fit) - Ankle injury - 75% chance of playing
 NO,AUTO_API,,Brighton & Hove Albion,Zadok Yohanna,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Unspecified injury - Unknown return date
 NO,AUTO_API,,Brighton & Hove Albion,Matt O'Riley,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Ankle injury - Unknown return date
 NO,AUTO_API,,Brighton & Hove Albion,Igor Julio dos Santos de Paulo,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Burnley permanently
-YES,AUTO_API,,Brighton & Hove Albion,Mitoma Kaoru,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Hamstring injury - Expected back 5 Dec
+YES,AUTO_API,,Brighton & Hove Albion,Mitoma Kaoru,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Hamstring injury - Unknown return date
 NO,AUTO_API,,Brighton & Hove Albion,Facundo Buonanotte,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Elche on loan for the rest of the season
 NO,AUTO_API,,Brighton & Hove Albion,Harry Howell,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Leicester City on loan for the rest of the season
 NO,AUTO_API,,Brighton & Hove Albion,Tom Watson,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Leicester City on loan for the rest of the season
@@ -48,7 +47,6 @@ NO,AUTO_API,,Chelsea,Filip Jörgensen,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) -
 YES,AUTO_API,,Chelsea,Trevoh Chalobah,OUT,DEFENSE,STARTER,INJURED (0% fit) - Has joined Como permanently
 NO,AUTO_API,,Chelsea,Benoît Badiashile Mukinayi,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Napoli on loan for the rest of the season
 NO,AUTO_API,,Chelsea,Mamadou Sarr,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Real Sociedad on loan for the rest of the season
-YES,AUTO_API,,Chelsea,Jamie Bynoe-Gittens,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Ankle injury - Unknown return date
 NO,AUTO_API,,Chelsea,Dário Luís Essugo,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined RC Strasbourg on loan for the rest of the season
 NO,AUTO_API,,Chelsea,Marc Guiu Paz,OUT,ATTACK,ROTATION,INJURED (0% fit) - Has joined RB Leipzig permanently
 NO,AUTO_API,,Chelsea,Aaron Anselmino,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Unspecified injury - Unknown return date
@@ -65,8 +63,8 @@ NO,AUTO_API,,Coventry City,Kai Andrews,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - 
 NO,AUTO_API,,Coventry City,Haji Wright,OUT,ATTACK,ROTATION,INJURED (0% fit) - Lack of match fitness - Unknown return date
 NO,AUTO_API,,Coventry City,Jahnoah Markelo,OUT,ATTACK,ROTATION,INJURED (0% fit) - Has joined Shabab Al-Ahli Dubai permanently
 NO,AUTO_API,,Coventry City,Norman Bassette,OUT,ATTACK,ROTATION,INJURED (0% fit) - Has joined KVC Westerlo on loan for the rest of the season
-YES,AUTO_API,,Crystal Palace,Axel Disasi,OUT,DEFENSE,STARTER,INJURED (0% fit) - Ineligible to face parent club - Expected back 5 Dec
-NO,AUTO_API,,Crystal Palace,Takehiro Tomiyasu,OUT,DEFENSE,ROTATION,DOUBTFUL (25% fit) - Calf injury - 25% chance of playing
+NO,AUTO_API,,Crystal Palace,Tyrick Mitchell,OUT,DEFENSE,KEY,DOUBTFUL (75% fit) - Unspecified injury - 75% chance of playing
+NO,AUTO_API,,Crystal Palace,Takehiro Tomiyasu,OUT,DEFENSE,ROTATION,DOUBTFUL (50% fit) - Calf injury - 50% chance of playing
 NO,AUTO_API,,Crystal Palace,Evann Guessand,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Ineligible to face parent club - Expected back 13 Dec
 NO,AUTO_API,,Crystal Palace,Chadi Riad Dnanou,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Knee injury - Unknown return date
 YES,AUTO_API,,Crystal Palace,Ismaïla Sarr,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Groin injury - Expected back 5 Dec
@@ -89,7 +87,10 @@ NO,AUTO_API,,Fulham,Benjamin Lecomte,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) - 
 NO,AUTO_API,,Fulham,Alfie McNally,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) - Has joined York City on loan for the rest of the season
 NO,AUTO_API,,Fulham,Luc De Fougerolles,OUT,DEFENSE,ROTATION,INJURED (0% fit) - has joined  Real Salt Lake on loan for the rest of the seaon.
 YES,AUTO_API,,Hull City,Oli McBurnie,OUT,ATTACK,KEY,SUSPENDED (0% fit) - Suspended until 14 Dec
+NO,AUTO_API,,Hull City,Ryan Giles,OUT,DEFENSE,STARTER,DOUBTFUL (75% fit) - Thigh injury - 75% chance of playing
+YES,AUTO_API,,Hull City,Elliot Stroud,OUT,MIDFIELD,STARTER,DOUBTFUL (25% fit) - Calf injury - 25% chance of playing
 YES,AUTO_API,,Hull City,Tim Iroegbunam,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Hamstring injury - Unknown return date
+NO,AUTO_API,,Hull City,Brooke Norton-Cuffy,OUT,DEFENSE,ROTATION,DOUBTFUL (75% fit) - Knee injury - 75% chance of playing
 NO,AUTO_API,,Hull City,Joe Gelhardt,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Thigh injury - Expected back 14 Dec
 NO,AUTO_API,,Hull City,Hidemasa Morita,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Groin injury - Unknown return date
 NO,AUTO_API,,Hull City,Cody Drameh,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Genoa permanently
@@ -105,6 +106,8 @@ NO,AUTO_API,,Hull City,David Akintola,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - H
 NO,AUTO_API,,Hull City,Darko Gyabi,OUT,MIDFIELD,ROTATION,DOUBTFUL (75% fit) - Thigh injury - 75% chance of playing
 NO,AUTO_API,,Hull City,Enis Destan,OUT,ATTACK,ROTATION,INJURED (0% fit) - Has joined Konyaspor permanently
 NO,AUTO_API,,Hull City,Mason Burstow,OUT,ATTACK,ROTATION,INJURED (0% fit) - Has joined Sheffield Wednesday on loan for the rest of the season
+YES,AUTO_API,,Ipswich Town,Exequiel Palacios,OUT,MIDFIELD,KEY,INJURED (0% fit) - Hamstring injury - Unknown return date
+NO,AUTO_API,,Ipswich Town,Darnell Furlong,OUT,DEFENSE,ROTATION,DOUBTFUL (50% fit) - Knee injury - 50% chance of playing
 NO,AUTO_API,,Ipswich Town,Ben Johnson,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Stoke City on loan for the rest of the season
 NO,AUTO_API,,Ipswich Town,Wes Burns,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Leicester City permanently
 NO,AUTO_API,,Ipswich Town,Chiedozie Ogbene,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Lincoln City on loan until January
@@ -113,7 +116,8 @@ NO,AUTO_API,,Ipswich Town,Sam Szmodics,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - 
 NO,AUTO_API,,Ipswich Town,Ali Al-Hamadi,OUT,ATTACK,ROTATION,INJURED (0% fit) - Has joined Sheffield Wednesday on loan for the rest of the season
 NO,AUTO_API,,Ipswich Town,Kayne van Oevelen,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) - Has joined Valencia on loan for the rest of the season
 NO,AUTO_API,,Ipswich Town,Cameron Humphreys,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Huddersfield Town on loan for the rest of the season
-NO,AUTO_API,,Leeds United,Gabriel Gudmundsson,OUT,DEFENSE,STARTER,DOUBTFUL (75% fit) - Back injury - 75% chance of playing
+NO,AUTO_API,,Leeds United,Gabriel Gudmundsson,OUT,DEFENSE,STARTER,DOUBTFUL (50% fit) - Back injury - 50% chance of playing
+NO,AUTO_API,,Leeds United,Daniel James,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Hamstring injury - Unknown return date
 NO,AUTO_API,,Leeds United,Lucas Estella Perri,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) - Has joined Torino on loan for the rest of the season
 NO,AUTO_API,,Leeds United,Sebastiaan Bornauw,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Hamburg SV on loan for the rest of the season
 NO,AUTO_API,,Leeds United,Wilfried Gnonto,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined ACF Fiorentina on loan for the rest of the season
@@ -131,7 +135,6 @@ YES,AUTO_API,,Liverpool,Curtis Jones,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Has
 NO,AUTO_API,,Liverpool,Stefan Bajčetić Maquieira,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Celta Vigo permanently
 YES,AUTO_API,,Liverpool,Hugo Ekitiké,OUT,ATTACK,STARTER,INJURED (0% fit) - Achilles injury - Unknown return date
 NO,AUTO_API,,Liverpool,Harvey Elliott,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Valencia on loan for the rest of the season
-NO,AUTO_API,,Manchester City,Elliot Anderson,OUT,MIDFIELD,KEY,DOUBTFUL (75% fit) - Hip injury - 75% chance of playing
 NO,AUTO_API,,Manchester City,Max Alleyne,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Burnley on loan for the rest of the season
 YES,AUTO_API,,Manchester City,Rodrigo 'Rodri' Hernandez Cascante,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Has joined Barcelona permanently
 YES,AUTO_API,,Manchester City,Tijjani Reijnders,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Has joined Al Qadsiah permanently
@@ -140,7 +143,7 @@ NO,AUTO_API,,Manchester City,Kalvin Phillips,OUT,MIDFIELD,ROTATION,INJURED (0% f
 NO,AUTO_API,,Manchester City,Divine Mukasa,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - has joined West Ham on loan for the rest of the seaon.
 NO,AUTO_API,,Manchester City,Jeremy Monga,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Swansea City on loan for the rest of the season
 YES,AUTO_API,,Manchester United,Marcus Rashford,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Hip injury - Unknown return date
-NO,AUTO_API,,Manchester United,Noussair Mazraoui,OUT,DEFENSE,ROTATION,DOUBTFUL (50% fit) - Illness - 50% chance of playing
+NO,AUTO_API,,Manchester United,Noussair Mazraoui,OUT,DEFENSE,ROTATION,DOUBTFUL (75% fit) - Illness - 75% chance of playing
 NO,AUTO_API,,Manchester United,Carlos Baleba,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Hamstring injury - Expected back 1 Feb
 YES,AUTO_API,,Manchester United,Benjamin Sesko,OUT,ATTACK,STARTER,INJURED (0% fit) - Shin injury - Unknown return date
 NO,AUTO_API,,Manchester United,Altay Bayındır,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) - Has joined Celta Vigo on loan for the rest of the season
@@ -149,16 +152,15 @@ NO,AUTO_API,,Manchester United,Manuel Ugarte Ribeiro,OUT,MIDFIELD,ROTATION,INJUR
 NO,AUTO_API,,Manchester United,Toby Collyer,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined West Brom permanently
 NO,AUTO_API,,Manchester United,Chido Obi,OUT,ATTACK,ROTATION,INJURED (0% fit) - Has joined Willem II on loan for the rest of the season
 NO,AUTO_API,,Newcastle United,Sean Steur,OUT,MIDFIELD,STARTER,DOUBTFUL (75% fit) - Illness - 75% chance of playing
-YES,AUTO_API,,Newcastle United,Matias Fernandez-Pardo,OUT,ATTACK,STARTER,INJURED (0% fit) - Foot injury - Unknown return date
+NO,AUTO_API,,Newcastle United,Matias Fernandez-Pardo,OUT,ATTACK,STARTER,DOUBTFUL (75% fit) - Foot injury - 75% chance of playing
 NO,AUTO_API,,Newcastle United,Joelinton Cássio Apolinário de Lira,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Unspecified injury - Unknown return date
 YES,AUTO_API,,Newcastle United,Nick Woltemade,OUT,ATTACK,STARTER,INJURED (0% fit) - Has joined Juventus on loan for the rest of the season
 NO,AUTO_API,,Newcastle United,Ewen Jaouen,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) - Hamstring injury - Unknown return date
 NO,AUTO_API,,Newcastle United,Alex Murphy,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined FC Kaiserslautern on loan for the rest of the season
 NO,AUTO_API,,Newcastle United,Sean Neave,OUT,ATTACK,ROTATION,INJURED (0% fit) - Has joined Wolves on loan for the rest of the season
 NO,AUTO_API,,Newcastle United,Leo Shahar,OUT,DEFENSE,ROTATION,INJURED (0% fit) - has joined Arouca on loan for the rest of the seaon.
-NO,AUTO_API,,Nottingham Forest,James McAtee,OUT,MIDFIELD,KEY,DOUBTFUL (75% fit) - Hamstring injury - 75% chance of playing
+YES,AUTO_API,,Nottingham Forest,James McAtee,OUT,MIDFIELD,KEY,INJURED (0% fit) - Hamstring injury - Expected back 2 Jan
 YES,AUTO_API,,Nottingham Forest,Liam Delap,OUT,ATTACK,KEY,SUSPENDED (0% fit) - Suspended until 13 Dec
-NO,AUTO_API,,Nottingham Forest,Nikola Milenković,OUT,DEFENSE,STARTER,DOUBTFUL (75% fit) - Illness - 75% chance of playing
 NO,AUTO_API,,Nottingham Forest,Nicolás Domínguez,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Muscular injury - Expected back 30 Dec
 NO,AUTO_API,,Nottingham Forest,Felipe Rodrigues da Silva,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined West Ham on loan for the rest of the season
 NO,AUTO_API,,Nottingham Forest,Nicolò Savona,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Knee injury - Unknown return date
@@ -182,9 +184,7 @@ NO,AUTO_API,,Sunderland,Arthur Masuaku,OUT,DEFENSE,ROTATION,INJURED (0% fit) - H
 NO,AUTO_API,,Sunderland,Simon Adingra,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Ajax on loan for the rest of the season
 YES,AUTO_API,,Tottenham Hotspur,Mathys Tel,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Ankle injury - Expected back 6 Dec
 YES,AUTO_API,,Tottenham Hotspur,Sávio Moreira de Oliveira,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Hamstring injury - Unknown return date
-NO,AUTO_API,,Tottenham Hotspur,Lucas Bergvall,OUT,MIDFIELD,ROTATION,DOUBTFUL (75% fit) - Illness - 75% chance of playing
 NO,AUTO_API,,Tottenham Hotspur,Mikey Moore,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined FC Köln on loan for the rest of the season
-NO,AUTO_API,,Tottenham Hotspur,Tosin Adarabioyo,OUT,DEFENSE,ROTATION,DOUBTFUL (75% fit) - Calf injury - 75% chance of playing
 YES,AUTO_API,,Tottenham Hotspur,Richarlison de Andrade,OUT,ATTACK,STARTER,INJURED (0% fit) - not included in squad.
 NO,AUTO_API,,Tottenham Hotspur,Mykhailo Mudryk,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Ankle injury - Unknown return date
 NO,AUTO_API,,Tottenham Hotspur,Guglielmo Vicario,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) - Has joined Juventus on loan for the rest of the season
