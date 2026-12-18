@@ -1,10 +1,4 @@
 league,season,is_current_season,gw,date,time,home,away,ft_home,ft_away,ft_result,ht_home,ht_away,ht_result,referee,home_shots,away_shots,home_target,away_target,home_fouls,away_fouls,home_corners,away_corners,home_corners_1h,away_corners_1h,home_corners_2h,away_corners_2h,home_yellow,away_yellow,home_red,away_red,goal_minutes
-EPL,2627,1,15,2026-12-13,17:30,Coventry City,Aston Villa,,,,,,,,,,,,,,,,,,,,,,,,
-EPL,2627,1,15,2026-12-13,20:00,Crystal Palace,Manchester United,,,,,,,,,,,,,,,,,,,,,,,,
-LaLiga,2627,1,16,2026-12-13,21:00,Real Madrid,Osasuna,,,,,,,,,,,,,,,,,,,,,,,,
-LaLiga,2627,1,16,2026-12-13,18:30,Sociedad,Getafe,,,,,,,,,,,,,,,,,,,,,,,,
-EPL,2627,1,15,2026-12-14,21:00,Hull City,Tottenham Hotspur,,,,,,,,,,,,,,,,,,,,,,,,
-LaLiga,2627,1,16,2026-12-14,21:00,Espanyol,Celta Vigo,,,,,,,,,,,,,,,,,,,,,,,,
 EPL,2627,1,16,2026-12-19,16:00,Bournemouth,Coventry City,,,,,,,,,,,,,,,,,,,,,,,,
 EPL,2627,1,16,2026-12-19,13:30,Brentford,Newcastle United,,,,,,,,,,,,,,,,,,,,,,,,
 EPL,2627,1,16,2026-12-19,16:00,Leeds United,Fulham,,,,,,,,,,,,,,,,,,,,,,,,
