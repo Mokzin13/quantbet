@@ -264,7 +264,7 @@
         "tier": "KEY",
         "minutes": 596,
         "goals_assists": 3,
-        "news": "Thigh injury - Expected back 27 Dec",
+        "news": "Thigh injury - Expected back 30 Dec",
         "chance": 0,
         "status": "INJURED"
       },
@@ -333,7 +333,7 @@
         "pos": "GK",
         "role": "GOALKEEPER",
         "tier": "KEY",
-        "minutes": 1260,
+        "minutes": 1350,
         "goals_assists": 0,
         "news": "",
         "chance": 100,
@@ -344,7 +344,7 @@
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "KEY",
-        "minutes": 1196,
+        "minutes": 1286,
         "goals_assists": 1,
         "news": "",
         "chance": 100,
@@ -355,7 +355,7 @@
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "KEY",
-        "minutes": 1154,
+        "minutes": 1241,
         "goals_assists": 7,
         "news": "",
         "chance": 100,
@@ -366,7 +366,7 @@
         "pos": "FWD",
         "role": "ATTACK",
         "tier": "KEY",
-        "minutes": 1098,
+        "minutes": 1185,
         "goals_assists": 11,
         "news": "",
         "chance": 100,
@@ -377,19 +377,8 @@
         "pos": "DEF",
         "role": "DEFENSE",
         "tier": "KEY",
-        "minutes": 1055,
+        "minutes": 1145,
         "goals_assists": 0,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
-        "name": "Matty Cash",
-        "pos": "DEF",
-        "role": "DEFENSE",
-        "tier": "STARTER",
-        "minutes": 846,
-        "goals_assists": 1,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -398,20 +387,20 @@
         "name": "Pau Torres",
         "pos": "DEF",
         "role": "DEFENSE",
-        "tier": "STARTER",
-        "minutes": 845,
+        "tier": "KEY",
+        "minutes": 935,
         "goals_assists": 1,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
       },
       {
-        "name": "Emiliano Buend\u00eda Stati",
-        "pos": "MID",
-        "role": "MIDFIELD",
+        "name": "Matty Cash",
+        "pos": "DEF",
+        "role": "DEFENSE",
         "tier": "KEY",
-        "minutes": 811,
-        "goals_assists": 5,
+        "minutes": 923,
+        "goals_assists": 1,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -421,19 +410,19 @@
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "KEY",
-        "minutes": 794,
-        "goals_assists": 8,
+        "minutes": 871,
+        "goals_assists": 10,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
       },
       {
-        "name": "Joao Gomes",
+        "name": "Emiliano Buend\u00eda Stati",
         "pos": "MID",
         "role": "MIDFIELD",
-        "tier": "STARTER",
-        "minutes": 694,
-        "goals_assists": 4,
+        "tier": "KEY",
+        "minutes": 823,
+        "goals_assists": 5,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -443,19 +432,8 @@
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "KEY",
-        "minutes": 591,
-        "goals_assists": 8,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
-        "name": "Tyrone Mings",
-        "pos": "DEF",
-        "role": "DEFENSE",
-        "tier": "STARTER",
-        "minutes": 515,
-        "goals_assists": 0,
+        "minutes": 663,
+        "goals_assists": 10,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -465,7 +443,18 @@
         "pos": "DEF",
         "role": "DEFENSE",
         "tier": "STARTER",
-        "minutes": 472,
+        "minutes": 562,
+        "goals_assists": 0,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
+        "name": "Tyrone Mings",
+        "pos": "DEF",
+        "role": "DEFENSE",
+        "tier": "STARTER",
+        "minutes": 527,
         "goals_assists": 0,
         "news": "",
         "chance": 100,
@@ -476,7 +465,7 @@
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "STARTER",
-        "minutes": 425,
+        "minutes": 427,
         "goals_assists": 0,
         "news": "",
         "chance": 100,
@@ -487,7 +476,7 @@
         "pos": "DEF",
         "role": "DEFENSE",
         "tier": "STARTER",
-        "minutes": 363,
+        "minutes": 365,
         "goals_assists": 0,
         "news": "",
         "chance": 100,
@@ -498,7 +487,7 @@
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "STARTER",
-        "minutes": 320,
+        "minutes": 337,
         "goals_assists": 3,
         "news": "",
         "chance": 100,
@@ -554,6 +543,17 @@
         "role": "ATTACK",
         "tier": "STARTER",
         "minutes": 71,
+        "goals_assists": 0,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
+        "name": "Alejandro Garnacho Ferreyra",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "STARTER",
+        "minutes": 34,
         "goals_assists": 0,
         "news": "",
         "chance": 100,
@@ -628,6 +628,17 @@
         "status": "INJURED"
       },
       {
+        "name": "Joao Gomes",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "STARTER",
+        "minutes": 748,
+        "goals_assists": 4,
+        "news": "Suspended until 2 Jan",
+        "chance": 0,
+        "status": "SUSPENDED"
+      },
+      {
         "name": "Leon Goretzka",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -635,17 +646,6 @@
         "minutes": 304,
         "goals_assists": 1,
         "news": "Unspecified injury - Expected back 16 Jan",
-        "chance": 0,
-        "status": "INJURED"
-      },
-      {
-        "name": "Alejandro Garnacho Ferreyra",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "STARTER",
-        "minutes": 34,
-        "goals_assists": 0,
-        "news": "Ineligible to face parent club - Expected back 21 Dec",
         "chance": 0,
         "status": "INJURED"
       },
@@ -853,6 +853,17 @@
         "status": "AVAILABLE"
       },
       {
+        "name": "Alex Scott",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "STARTER",
+        "minutes": 772,
+        "goals_assists": 4,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
         "name": "Ryan Christie",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -985,6 +996,17 @@
         "status": "AVAILABLE"
       },
       {
+        "name": "Juli\u00e1n Araujo Z\u00fa\u00f1iga",
+        "pos": "DEF",
+        "role": "DEFENSE",
+        "tier": "ROTATION",
+        "minutes": 0,
+        "goals_assists": 0,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
         "name": "Michele Di Gregorio",
         "pos": "GK",
         "role": "GOALKEEPER",
@@ -997,17 +1019,6 @@
       }
     ],
     "unavailable": [
-      {
-        "name": "Alex Scott",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "STARTER",
-        "minutes": 772,
-        "goals_assists": 4,
-        "news": "Head injury - 75% chance of playing",
-        "chance": 75,
-        "status": "DOUBTFUL"
-      },
       {
         "name": "Juanlu S\u00e1nchez",
         "pos": "DEF",
@@ -1038,17 +1049,6 @@
         "minutes": 0,
         "goals_assists": 0,
         "news": "Has joined MK Dons permanently",
-        "chance": 0,
-        "status": "INJURED"
-      },
-      {
-        "name": "Juli\u00e1n Araujo Z\u00fa\u00f1iga",
-        "pos": "DEF",
-        "role": "DEFENSE",
-        "tier": "ROTATION",
-        "minutes": 0,
-        "goals_assists": 0,
-        "news": "Thigh injury - Unknown return date",
         "chance": 0,
         "status": "INJURED"
       },
@@ -1352,7 +1352,7 @@
         "tier": "ROTATION",
         "minutes": 241,
         "goals_assists": 0,
-        "news": "Knee injury - Expected back 26 Dec",
+        "news": "Knee injury - Unknown return date",
         "chance": 0,
         "status": "INJURED"
       },
@@ -1385,9 +1385,9 @@
         "tier": "ROTATION",
         "minutes": 0,
         "goals_assists": 0,
-        "news": "Foot injury - Expected back 26 Dec",
-        "chance": 0,
-        "status": "INJURED"
+        "news": "Foot injury - 75% chance of playing",
+        "chance": 75,
+        "status": "DOUBTFUL"
       }
     ]
   },
@@ -1813,7 +1813,7 @@
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "KEY",
-        "minutes": 1330,
+        "minutes": 1420,
         "goals_assists": 8,
         "news": "",
         "chance": 100,
@@ -1824,19 +1824,8 @@
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "KEY",
-        "minutes": 1320,
+        "minutes": 1348,
         "goals_assists": 9,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
-        "name": "Levi Samuels Colwill",
-        "pos": "DEF",
-        "role": "DEFENSE",
-        "tier": "KEY",
-        "minutes": 1140,
-        "goals_assists": 2,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -1846,7 +1835,7 @@
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "KEY",
-        "minutes": 1116,
+        "minutes": 1206,
         "goals_assists": 9,
         "news": "",
         "chance": 100,
@@ -1857,7 +1846,7 @@
         "pos": "GK",
         "role": "GOALKEEPER",
         "tier": "KEY",
-        "minutes": 974,
+        "minutes": 1064,
         "goals_assists": 0,
         "news": "",
         "chance": 100,
@@ -1868,7 +1857,7 @@
         "pos": "DEF",
         "role": "DEFENSE",
         "tier": "KEY",
-        "minutes": 945,
+        "minutes": 1035,
         "goals_assists": 1,
         "news": "",
         "chance": 100,
@@ -1879,7 +1868,18 @@
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "KEY",
-        "minutes": 892,
+        "minutes": 953,
+        "goals_assists": 2,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
+        "name": "Mois\u00e9s Caicedo Corozo",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "KEY",
+        "minutes": 896,
         "goals_assists": 2,
         "news": "",
         "chance": 100,
@@ -1889,20 +1889,9 @@
         "name": "Pep Chavarr\u00eda",
         "pos": "DEF",
         "role": "DEFENSE",
-        "tier": "STARTER",
-        "minutes": 817,
+        "tier": "KEY",
+        "minutes": 896,
         "goals_assists": 1,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
-        "name": "Mois\u00e9s Caicedo Corozo",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "STARTER",
-        "minutes": 806,
-        "goals_assists": 2,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -1941,12 +1930,45 @@
         "status": "AVAILABLE"
       },
       {
+        "name": "Jo\u00e3o Pedro Junqueira de Jesus",
+        "pos": "FWD",
+        "role": "ATTACK",
+        "tier": "KEY",
+        "minutes": 549,
+        "goals_assists": 8,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
         "name": "Malo Gusto",
         "pos": "DEF",
         "role": "DEFENSE",
         "tier": "STARTER",
-        "minutes": 414,
+        "minutes": 475,
         "goals_assists": 0,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
+        "name": "Danny Welbeck",
+        "pos": "FWD",
+        "role": "ATTACK",
+        "tier": "STARTER",
+        "minutes": 400,
+        "goals_assists": 0,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
+        "name": "Est\u00eav\u00e3o Almeida de Oliveira Gon\u00e7alves",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "STARTER",
+        "minutes": 380,
+        "goals_assists": 2,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -1963,34 +1985,23 @@
         "status": "AVAILABLE"
       },
       {
-        "name": "Danny Welbeck",
-        "pos": "FWD",
-        "role": "ATTACK",
-        "tier": "STARTER",
-        "minutes": 310,
-        "goals_assists": 0,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
-        "name": "Est\u00eav\u00e3o Almeida de Oliveira Gon\u00e7alves",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "STARTER",
-        "minutes": 290,
-        "goals_assists": 2,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
         "name": "Mike Penders",
         "pos": "GK",
         "role": "GOALKEEPER",
         "tier": "ROTATION",
         "minutes": 285,
         "goals_assists": 0,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
+        "name": "Valent\u00edn Barco",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "ROTATION",
+        "minutes": 141,
+        "goals_assists": 1,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -2007,33 +2018,11 @@
         "status": "AVAILABLE"
       },
       {
-        "name": "Valent\u00edn Barco",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "ROTATION",
-        "minutes": 131,
-        "goals_assists": 1,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
         "name": "Mahdi Nicoll-Jazuli",
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "ROTATION",
         "minutes": 3,
-        "goals_assists": 0,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
-        "name": "Jamie Bynoe-Gittens",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "STARTER",
-        "minutes": 0,
         "goals_assists": 0,
         "news": "",
         "chance": 100,
@@ -2075,15 +2064,15 @@
     ],
     "unavailable": [
       {
-        "name": "Jo\u00e3o Pedro Junqueira de Jesus",
-        "pos": "FWD",
-        "role": "ATTACK",
+        "name": "Levi Samuels Colwill",
+        "pos": "DEF",
+        "role": "DEFENSE",
         "tier": "KEY",
-        "minutes": 521,
-        "goals_assists": 8,
-        "news": "Thigh injury - 75% chance of playing",
-        "chance": 75,
-        "status": "DOUBTFUL"
+        "minutes": 1230,
+        "goals_assists": 2,
+        "news": "Suspended until 30 Dec",
+        "chance": 0,
+        "status": "SUSPENDED"
       },
       {
         "name": "Jorrel Hato",
@@ -2174,6 +2163,17 @@
         "status": "INJURED"
       },
       {
+        "name": "Jamie Bynoe-Gittens",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "STARTER",
+        "minutes": 0,
+        "goals_assists": 0,
+        "news": "Unspecified injury - 75% chance of playing",
+        "chance": 75,
+        "status": "DOUBTFUL"
+      },
+      {
         "name": "D\u00e1rio Lu\u00eds Essugo",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -2251,17 +2251,6 @@
         "tier": "KEY",
         "minutes": 1216,
         "goals_assists": 0,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
-        "name": "Jack Rudoni",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "KEY",
-        "minutes": 1215,
-        "goals_assists": 7,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -2500,6 +2489,17 @@
     ],
     "unavailable": [
       {
+        "name": "Jack Rudoni",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "KEY",
+        "minutes": 1215,
+        "goals_assists": 7,
+        "news": "Shoulder injury - 75% chance of playing",
+        "chance": 75,
+        "status": "DOUBTFUL"
+      },
+      {
         "name": "Taiwo Awoniyi",
         "pos": "FWD",
         "role": "ATTACK",
@@ -2670,6 +2670,17 @@
         "status": "AVAILABLE"
       },
       {
+        "name": "Jaydee Canvot",
+        "pos": "DEF",
+        "role": "DEFENSE",
+        "tier": "KEY",
+        "minutes": 1007,
+        "goals_assists": 0,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
         "name": "Dean Henderson",
         "pos": "GK",
         "role": "GOALKEEPER",
@@ -2698,17 +2709,6 @@
         "tier": "KEY",
         "minutes": 859,
         "goals_assists": 1,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
-        "name": "J\u00f8rgen Strand Larsen",
-        "pos": "FWD",
-        "role": "ATTACK",
-        "tier": "KEY",
-        "minutes": 712,
-        "goals_assists": 5,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -2865,18 +2865,18 @@
         "tier": "KEY",
         "minutes": 1098,
         "goals_assists": 2,
-        "news": "Knee injury - 25% chance of playing",
-        "chance": 25,
+        "news": "Knee injury - 50% chance of playing",
+        "chance": 50,
         "status": "DOUBTFUL"
       },
       {
-        "name": "Jaydee Canvot",
-        "pos": "DEF",
-        "role": "DEFENSE",
+        "name": "J\u00f8rgen Strand Larsen",
+        "pos": "FWD",
+        "role": "ATTACK",
         "tier": "KEY",
-        "minutes": 1007,
-        "goals_assists": 0,
-        "news": "Illness - 75% chance of playing",
+        "minutes": 712,
+        "goals_assists": 5,
+        "news": "Ankle injury - 75% chance of playing",
         "chance": 75,
         "status": "DOUBTFUL"
       },
@@ -2898,9 +2898,9 @@
         "tier": "KEY",
         "minutes": 489,
         "goals_assists": 5,
-        "news": "Thigh injury - 75% chance of playing",
-        "chance": 75,
-        "status": "DOUBTFUL"
+        "news": "Hamstring injury - Unknown return date",
+        "chance": 0,
+        "status": "INJURED"
       },
       {
         "name": "Ben Chilwell",
@@ -2909,9 +2909,9 @@
         "tier": "STARTER",
         "minutes": 314,
         "goals_assists": 1,
-        "news": "Leg injury - 75% chance of playing",
-        "chance": 75,
-        "status": "DOUBTFUL"
+        "news": "Calf injury - Unknown return date",
+        "chance": 0,
+        "status": "INJURED"
       },
       {
         "name": "Honest Ahanor",
@@ -3736,17 +3736,6 @@
         "status": "AVAILABLE"
       },
       {
-        "name": "Lewie Coyle",
-        "pos": "DEF",
-        "role": "DEFENSE",
-        "tier": "KEY",
-        "minutes": 1027,
-        "goals_assists": 0,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
         "name": "Matt Crooks",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -3969,15 +3958,26 @@
         "status": "INJURED"
       },
       {
+        "name": "Lewie Coyle",
+        "pos": "DEF",
+        "role": "DEFENSE",
+        "tier": "KEY",
+        "minutes": 1027,
+        "goals_assists": 0,
+        "news": "Concussion - Expected back 29 Dec",
+        "chance": 0,
+        "status": "INJURED"
+      },
+      {
         "name": "Ryan Giles",
         "pos": "DEF",
         "role": "DEFENSE",
         "tier": "KEY",
         "minutes": 934,
         "goals_assists": 2,
-        "news": "Calf injury - Expected back 26 Dec",
-        "chance": 0,
-        "status": "INJURED"
+        "news": "Calf injury - 50% chance of playing",
+        "chance": 50,
+        "status": "DOUBTFUL"
       },
       {
         "name": "Elliot Stroud",
@@ -4630,28 +4630,6 @@
         "status": "AVAILABLE"
       },
       {
-        "name": "Gabriel Gudmundsson",
-        "pos": "DEF",
-        "role": "DEFENSE",
-        "tier": "KEY",
-        "minutes": 1044,
-        "goals_assists": 2,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
-        "name": "Anton Stach",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "STARTER",
-        "minutes": 799,
-        "goals_assists": 1,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
         "name": "Sean Longstaff",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -4729,17 +4707,6 @@
         "status": "AVAILABLE"
       },
       {
-        "name": "Jean-Matt\u00e9o Bahoya",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "ROTATION",
-        "minutes": 12,
-        "goals_assists": 0,
-        "news": "",
-        "chance": 100,
-        "status": "AVAILABLE"
-      },
-      {
         "name": "Ilia Gruev",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -4808,15 +4775,37 @@
         "status": "SUSPENDED"
       },
       {
+        "name": "Gabriel Gudmundsson",
+        "pos": "DEF",
+        "role": "DEFENSE",
+        "tier": "KEY",
+        "minutes": 1044,
+        "goals_assists": 2,
+        "news": "Groin injury - 50% chance of playing",
+        "chance": 50,
+        "status": "DOUBTFUL"
+      },
+      {
+        "name": "Anton Stach",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "STARTER",
+        "minutes": 799,
+        "goals_assists": 1,
+        "news": "Knock - 50% chance of playing",
+        "chance": 50,
+        "status": "DOUBTFUL"
+      },
+      {
         "name": "Noah Okafor",
         "pos": "MID",
         "role": "MIDFIELD",
         "tier": "STARTER",
         "minutes": 735,
         "goals_assists": 4,
-        "news": "Thigh injury - Expected back 1 Jan",
-        "chance": 0,
-        "status": "INJURED"
+        "news": "Thigh injury - 50% chance of playing",
+        "chance": 50,
+        "status": "DOUBTFUL"
       },
       {
         "name": "Brenden Aaronson",
@@ -4828,6 +4817,17 @@
         "news": "Foot injury - Unknown return date",
         "chance": 0,
         "status": "INJURED"
+      },
+      {
+        "name": "Jean-Matt\u00e9o Bahoya",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "ROTATION",
+        "minutes": 12,
+        "goals_assists": 0,
+        "news": "Groin injury - 75% chance of playing",
+        "chance": 75,
+        "status": "DOUBTFUL"
       },
       {
         "name": "Lucas Estella Perri",
@@ -5250,9 +5250,9 @@
         "tier": "ROTATION",
         "minutes": 0,
         "goals_assists": 0,
-        "news": "Knee injury - Expected back 30 Dec",
-        "chance": 0,
-        "status": "INJURED"
+        "news": "Knee injury - 50% chance of playing",
+        "chance": 50,
+        "status": "DOUBTFUL"
       },
       {
         "name": "Calvin Ramsay",
@@ -6198,6 +6198,17 @@
         "status": "AVAILABLE"
       },
       {
+        "name": "Sven Botman",
+        "pos": "DEF",
+        "role": "DEFENSE",
+        "tier": "STARTER",
+        "minutes": 664,
+        "goals_assists": 1,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
         "name": "Anthony Elanga",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -6393,8 +6404,8 @@
         "tier": "STARTER",
         "minutes": 777,
         "goals_assists": 0,
-        "news": "Ankle injury - 75% chance of playing",
-        "chance": 75,
+        "news": "Ankle injury - 50% chance of playing",
+        "chance": 50,
         "status": "DOUBTFUL"
       },
       {
@@ -6407,17 +6418,6 @@
         "news": "Suspended until 30 Dec",
         "chance": 0,
         "status": "SUSPENDED"
-      },
-      {
-        "name": "Sven Botman",
-        "pos": "DEF",
-        "role": "DEFENSE",
-        "tier": "STARTER",
-        "minutes": 664,
-        "goals_assists": 1,
-        "news": "Back injury - 75% chance of playing",
-        "chance": 75,
-        "status": "DOUBTFUL"
       },
       {
         "name": "Tino Livramento",
@@ -6741,9 +6741,9 @@
         "tier": "KEY",
         "minutes": 995,
         "goals_assists": 0,
-        "news": "Hamstring injury - Expected back 2 Jan",
-        "chance": 0,
-        "status": "INJURED"
+        "news": "Hamstring injury - 75% chance of playing",
+        "chance": 75,
+        "status": "DOUBTFUL"
       },
       {
         "name": "Chris Wood",
@@ -6763,9 +6763,9 @@
         "tier": "ROTATION",
         "minutes": 74,
         "goals_assists": 0,
-        "news": "Muscular injury - Expected back 30 Dec",
-        "chance": 0,
-        "status": "INJURED"
+        "news": "Muscular injury - 75% chance of playing",
+        "chance": 75,
+        "status": "DOUBTFUL"
       },
       {
         "name": "Felipe Rodrigues da Silva",
@@ -7026,6 +7026,17 @@
         "status": "AVAILABLE"
       },
       {
+        "name": "Luca Williams-Barnett",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "STARTER",
+        "minutes": 340,
+        "goals_assists": 2,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
         "name": "Lucas Bergvall",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -7138,24 +7149,13 @@
         "status": "INJURED"
       },
       {
-        "name": "Luca Williams-Barnett",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "STARTER",
-        "minutes": 340,
-        "goals_assists": 2,
-        "news": "Fatigue - Expected back 26 Dec",
-        "chance": 0,
-        "status": "INJURED"
-      },
-      {
         "name": "Tosin Adarabioyo",
         "pos": "DEF",
         "role": "DEFENSE",
         "tier": "ROTATION",
         "minutes": 120,
         "goals_assists": 0,
-        "news": "Calf injury - Unknown return date",
+        "news": "Calf injury - Expected back 6 Jan",
         "chance": 0,
         "status": "INJURED"
       },
@@ -7547,9 +7547,9 @@
         "tier": "STARTER",
         "minutes": 664,
         "goals_assists": 4,
-        "news": "Hamstring injury - 75% chance of playing",
-        "chance": 75,
-        "status": "DOUBTFUL"
+        "news": "Unspecified injury - Unknown return date",
+        "chance": 0,
+        "status": "INJURED"
       },
       {
         "name": "Wilson Isidor",
@@ -9491,8 +9491,8 @@
     "available": [
       {
         "name": "\u00c1lvaro Fern\u00e1ndez",
-        "pos": "MID",
-        "role": "MIDFIELD",
+        "pos": "GK",
+        "role": "GOALKEEPER",
         "tier": "KEY",
         "minutes": 1500,
         "goals_assists": 0,
@@ -11285,9 +11285,9 @@
         "status": "AVAILABLE"
       },
       {
-        "name": "Thiago Fern\u00e1ndez",
-        "pos": "FWD",
-        "role": "ATTACK",
+        "name": "Thiago Fernandez",
+        "pos": "DEF",
+        "role": "DEFENSE",
         "tier": "ROTATION",
         "minutes": 0,
         "goals_assists": 0,
