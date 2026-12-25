@@ -3465,6 +3465,17 @@
         "status": "AVAILABLE"
       },
       {
+        "name": "Hugo Larsson",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "ROTATION",
+        "minutes": 203,
+        "goals_assists": 1,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
         "name": "Tom Cairney",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -3492,6 +3503,17 @@
         "role": "MIDFIELD",
         "tier": "ROTATION",
         "minutes": 54,
+        "goals_assists": 0,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
+        "name": "Emile Smith Rowe",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "ROTATION",
+        "minutes": 41,
         "goals_assists": 0,
         "news": "",
         "chance": 100,
@@ -3608,28 +3630,6 @@
         "news": "Thigh injury - Unknown return date",
         "chance": 0,
         "status": "INJURED"
-      },
-      {
-        "name": "Hugo Larsson",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "ROTATION",
-        "minutes": 203,
-        "goals_assists": 1,
-        "news": "Muscular injury - 75% chance of playing",
-        "chance": 75,
-        "status": "DOUBTFUL"
-      },
-      {
-        "name": "Emile Smith Rowe",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "ROTATION",
-        "minutes": 41,
-        "goals_assists": 0,
-        "news": "Hip injury - 75% chance of playing",
-        "chance": 75,
-        "status": "DOUBTFUL"
       },
       {
         "name": "Benjamin Lecomte",
@@ -4172,6 +4172,17 @@
         "status": "AVAILABLE"
       },
       {
+        "name": "Leif Davis",
+        "pos": "DEF",
+        "role": "DEFENSE",
+        "tier": "KEY",
+        "minutes": 1361,
+        "goals_assists": 5,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
         "name": "Julio Enciso",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -4288,6 +4299,17 @@
         "tier": "STARTER",
         "minutes": 400,
         "goals_assists": 2,
+        "news": "",
+        "chance": 100,
+        "status": "AVAILABLE"
+      },
+      {
+        "name": "Jaden Philogene",
+        "pos": "MID",
+        "role": "MIDFIELD",
+        "tier": "STARTER",
+        "minutes": 368,
+        "goals_assists": 0,
         "news": "",
         "chance": 100,
         "status": "AVAILABLE"
@@ -4416,17 +4438,6 @@
     ],
     "unavailable": [
       {
-        "name": "Leif Davis",
-        "pos": "DEF",
-        "role": "DEFENSE",
-        "tier": "KEY",
-        "minutes": 1361,
-        "goals_assists": 5,
-        "news": "Illness - 75% chance of playing",
-        "chance": 75,
-        "status": "DOUBTFUL"
-      },
-      {
         "name": "Exequiel Palacios",
         "pos": "MID",
         "role": "MIDFIELD",
@@ -4436,17 +4447,6 @@
         "news": "Hamstring injury - Unknown return date",
         "chance": 0,
         "status": "INJURED"
-      },
-      {
-        "name": "Jaden Philogene",
-        "pos": "MID",
-        "role": "MIDFIELD",
-        "tier": "STARTER",
-        "minutes": 368,
-        "goals_assists": 0,
-        "news": "Illness - 75% chance of playing",
-        "chance": 75,
-        "status": "DOUBTFUL"
       },
       {
         "name": "Darnell Furlong",
@@ -11285,9 +11285,9 @@
         "status": "AVAILABLE"
       },
       {
-        "name": "Thiago Fernandez",
-        "pos": "DEF",
-        "role": "DEFENSE",
+        "name": "Thiago Fern\u00e1ndez",
+        "pos": "FWD",
+        "role": "ATTACK",
         "tier": "ROTATION",
         "minutes": 0,
         "goals_assists": 0,

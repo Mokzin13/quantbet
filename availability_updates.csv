@@ -89,8 +89,6 @@ YES,AUTO_API,,Fulham,Antonee Robinson,OUT,DEFENSE,KEY,SUSPENDED (0% fit) - Suspe
 YES,AUTO_API,,Fulham,Josh King,OUT,MIDFIELD,KEY,INJURED (0% fit) - Ankle injury - Expected back 16 Jan
 YES,AUTO_API,,Fulham,Oscar Bobb,OUT,MIDFIELD,STARTER,INJURED (0% fit) - Groin injury - Expected back 16 Jan
 YES,AUTO_API,,Fulham,Ryan Sessegnon,OUT,DEFENSE,STARTER,INJURED (0% fit) - Thigh injury - Unknown return date
-NO,AUTO_API,,Fulham,Hugo Larsson,OUT,MIDFIELD,ROTATION,DOUBTFUL (75% fit) - Muscular injury - 75% chance of playing
-NO,AUTO_API,,Fulham,Emile Smith Rowe,OUT,MIDFIELD,ROTATION,DOUBTFUL (75% fit) - Hip injury - 75% chance of playing
 NO,AUTO_API,,Fulham,Benjamin Lecomte,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) - Achilles injury - Unknown return date
 NO,AUTO_API,,Fulham,Alfie McNally,OUT,GOALKEEPER,ROTATION,INJURED (0% fit) - Has joined York City on loan for the rest of the season
 NO,AUTO_API,,Fulham,Luc De Fougerolles,OUT,DEFENSE,ROTATION,INJURED (0% fit) - has joined  Real Salt Lake on loan for the rest of the seaon.
@@ -112,9 +110,7 @@ NO,AUTO_API,,Hull City,David Akintola,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - H
 NO,AUTO_API,,Hull City,Darko Gyabi,OUT,MIDFIELD,ROTATION,DOUBTFUL (75% fit) - Thigh injury - 75% chance of playing
 NO,AUTO_API,,Hull City,Enis Destan,OUT,ATTACK,ROTATION,INJURED (0% fit) - Has joined Konyaspor permanently
 NO,AUTO_API,,Hull City,Mason Burstow,OUT,ATTACK,ROTATION,INJURED (0% fit) - Has joined Sheffield Wednesday on loan for the rest of the season
-NO,AUTO_API,,Ipswich Town,Leif Davis,OUT,DEFENSE,KEY,DOUBTFUL (75% fit) - Illness - 75% chance of playing
 YES,AUTO_API,,Ipswich Town,Exequiel Palacios,OUT,MIDFIELD,KEY,INJURED (0% fit) - Hamstring injury - Unknown return date
-NO,AUTO_API,,Ipswich Town,Jaden Philogene,OUT,MIDFIELD,STARTER,DOUBTFUL (75% fit) - Illness - 75% chance of playing
 NO,AUTO_API,,Ipswich Town,Darnell Furlong,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Knee injury - Unknown return date
 NO,AUTO_API,,Ipswich Town,Ben Johnson,OUT,DEFENSE,ROTATION,INJURED (0% fit) - Has joined Stoke City on loan for the rest of the season
 NO,AUTO_API,,Ipswich Town,Wes Burns,OUT,MIDFIELD,ROTATION,INJURED (0% fit) - Has joined Leicester City permanently
